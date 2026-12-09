@@ -48,18 +48,7 @@ The electronic charge density from a density-functional theory (DFT) calculation
 
 \section{Introduction}
 \label{sec:intro}
-The electronic charge density $\rho(\mathbf{r})$ is the central quantity of
-density-functional theory (DFT): it determines the ground state and all of its
-properties~\cite{hohenberg1964}. It is also the most direct picture of chemical
-bonding that a calculation gives. It shows where electrons accumulate between
-atoms, how much charge passes from one atom to another and how localized the
-electrons are. The density can also be measured by X-ray diffraction, so the
-analysis methods developed for calculated densities are applied to experimental
-ones as well~\cite{bader1990,abramov1997,tsirelson2002}. Every plane-wave DFT
-calculation produces the density on a real-space grid, and the Materials
-Project distributes such densities for a large and continuously updated set of
-materials~\cite{jain2013,shen2022}. Large collections of charge densities
-therefore already exist, and more are computed every day.
+The electronic charge density $\rho(\mathbf{r})$ is the central quantity of density-functional theory (DFT): it determines the ground state and all of its properties~\cite{hohenberg1964}. It is also the most direct picture of chemical bonding that a calculation gives. It shows where electrons accumulate between atoms, how much charge passes from one atom to another and how localized the electrons are. The density can also be measured by X-ray diffraction, so the analysis methods developed for calculated densities are applied to experimental ones as well~\cite{bader1990,abramov1997,tsirelson2002}. Every plane-wave DFT calculation produces the density on a real-space grid, and the Materials Project distributes such densities for a large and continuously updated set of materials~\cite{jain2013,shen2022}. Large collections of charge densities therefore already exist, and more are computed every day.
 
 Over the past decade, machine learning (ML) has become a standard tool for
 predicting materials properties from such databases~\cite{butler2018,schmidt2019};
@@ -95,34 +84,11 @@ show how well a property can be predicted, but not which feature of the bonding
 sets it. They also have to process the full grid of every structure, which makes
 training and prediction costly.
 
-The density has, however, long been analysed without machine learning, and
-these analyses give quantities with a clear physical meaning. The quantum theory
-of atoms in molecules divides the density into one region per atom, which gives
-atomic charges and volumes, and describes each bond by the density at the point
-between the two atoms where it is lowest along the bond, which measures the
-strength and type of the bond~\cite{bader1990}. Hirshfeld partitioning assigns
-the density at each point to the atoms in proportion to how much each free atom
-would contribute there~\cite{hirshfeld1977}.
-The electron localization function~\cite{becke1990} shows where electrons are
-paired, and the non-covalent interaction index~\cite{johnson2010} shows where
-weak interactions occur. Each of these quantities has a clear meaning, and
-together they describe ionic, covalent and metallic bonding in terms that
-chemists and physicists share. They are computed by programs such as
-critic2~\cite{oterodelaroza2014} and the Bader code~\cite{henkelman2006}, which
-are built to analyse one structure in depth. Their output is a list whose length
-varies from structure to structure, with one entry per atom, bond or critical
-point, and not a fixed-length vector that a property model can take. The
-numerical choices behind the output, such as the grid, the interpolation and the
-integration method, are left to the user. Applying these programs to thousands
-of structures, in a way that gives the same answer for the same material, is
-not what they were designed for.
+The density has, however, long been analyzed without machine learning, and these analyses give quantities with a clear physical meaning. The quantum theory of atoms in molecules divides the density into one region per atom, which gives atomic charges and volumes, and describes each bond by the density at the point between the two atoms where it is lowest along the bond, which measures the strength and type of the bond~\cite{bader1990}. Hirshfeld partitioning assigns the density at each point to the atoms in proportion to how much each free atom would contribute there~\cite{hirshfeld1977}. The electron localization function~\cite{becke1990} shows where electrons are paired, and the non-covalent interaction index~\cite{johnson2010} shows where weak interactions occur. Each of these quantities has a clear meaning, and together they describe ionic, covalent and metallic bonding in terms that chemists and physicists share. They are computed by programs such as critic2~\cite{oterodelaroza2014} and the Bader code~\cite{henkelman2006}, which are designed to analyze a single structure in depth. Their output is a list whose length varies from structure to structure, with one entry per atom, bond, or critical point, and not a fixed-length vector that a property model can take. %The numerical choices behind the output, such as the grid, interpolation, and integration method, are left to the user. Applying these programs to thousands of structures in a way that yields the same answer for the same material is not what they were designed for.
 
-Density analysis therefore gives interpretable quantities, but not in a form
-that a property model can use. A property model needs the same set of numbers
-for every material, computed in the same way, for thousands of materials and
-ideally also for materials without a DFT calculation, and it has to be shown
-that these numbers carry information about the properties. To our knowledge, no
-existing tool provides \rev{interpretable density descriptors in this form}, and pydemi was written to do so.
+\textcolor{red}{The aim of pydemi is not to replace these established methods or to introduce a new definition of chemical bonding. Instead, it provides a complementary representation that collects several physically motivated aspects of the charge density into a fixed-length descriptor vector for every crystal. These descriptors cover three related but distinct levels of information: (i) the distribution and spatial variation of charge around atoms and between them, (ii) the topology, anisotropy, and information content of the density over the periodic crystal, and (iii) the variation in local charge environments among crystallographically distinct sites. The descriptors are defined directly from the charge density and its spatial derivatives, with a consistent treatment of periodicity, numerical differentiation, and spatial partitioning. Thus, the main contribution is the systematic construction and validation of a physically interpretable, fixed-length representation of crystalline charge densities suitable for high-throughput analysis and materials property prediction. To our knowledge, existing tools do not provide this combination of physically motivated, fixed-length charge-density descriptors, together with a standardized and tested workflow for their high-throughput evaluation across crystalline materials.}
+%This combination allows local and cell-wide density characteristics to be represented within the same framework.
+%Density analysis therefore gives interpretable quantities, but not in a form that a property model can use. A property model needs the same set of numbers for every material, computed in the same way, for thousands of materials and ideally also for materials without a DFT calculation, and it has to be shown that these numbers carry information about the properties. To our knowledge, no existing tool provides \rev{interpretable density descriptors in this form}, and pydemi was written to do so.
 
 Pydemi is a Python package that turns a VASP density into \rev{54} descriptors.
 They describe how the charge is distributed around each nucleus and between the
@@ -273,20 +239,12 @@ bonding are all represented. Section~S6 of the Supporting Information gives the
 DFT settings in full and the number of structures in each class.
 
 % ==========================================================================
-\section{The descriptors}
+\section{Results and Discussions}
 \label{sec:descriptors}
 
-pydemi computes \rev{54} descriptors in three groups. The 18 bonding descriptors
-describe the charge around the atoms and in the bonds, the \rev{18} structural
-descriptors describe the density of the cell as a whole, and the 18 site
-heterogeneity descriptors describe how much the atoms of one crystal differ
-from each other. Tables~\ref{tab:families} and~\ref{tab:families2} list them
-with a descriptive name, their name in the package and a one-line definition;
-Section~S1 of the Supporting Information gives the full definitions and
-units, and the reference document of the package also gives the ranges and
-references. Below, $k$
-runs over the grid points and $r_k$ is the distance from grid point $k$ to its
-nearest nucleus.
+\subsection{The Descriptors}
+%Below, $k$ runs over the grid points and $r_k$ is the distance from grid point $k$ to its nearest nucleus.
+\textcolor{red}{Pydemi computes \rev{54} descriptors in three groups, designed to capture complementary aspects of the electronic charge density. Tables~\ref{tab:families} and~\ref{tab:families2} list them, and Section~S1 of the Supporting Information gives the full definitions and units. The bonding descriptors characterize how charge is distributed relative to the atomic positions and in the regions connecting neighboring atoms. They therefore provide information about charge localization, interatomic charge accumulation, density anisotropy, and weak-interaction regions. The structural descriptors, in contrast, characterize properties of the density over the entire periodic cell, including its spatial connectivity, critical-point distribution, directional anisotropy and degree of spatial localization. Finally, the site-heterogeneity descriptors quantify how the local charge environments vary among atoms in a crystal. This distinction is important because two materials may have similar average charge distributions but differ substantially in the variation of their local atomic environments. By retaining these three levels of information, Pydemi combines local bonding characteristics, collective features of the periodic density, and site-to-site variations within a common representation.}
 
 \begin{table}[!tp]
 \centering
@@ -302,26 +260,26 @@ reference document of the package.}
 \begin{adjustbox}{max width=\textwidth}
 \begin{tabular}{@{}r>{\raggedright\arraybackslash}p{3.7cm}l>{\raggedright\arraybackslash}p{5.4cm}l@{}}
 \toprule
-No. & Name & Name in pydemi & Definition & Units \\
+No. & Name & Name in pydemi & Definition & Units\\
 \midrule
-1. & Mean charge distance & \texttt{m1} & mean distance of the charge from its nearest nucleus & \AA \\
-2. & Mean squared charge distance & \texttt{m2} & mean squared distance of the charge from its nearest nucleus & \AA$^2$ \\
-3. & Charge-distance variance & \texttt{sigma\_r2} & variance of the distance of the charge from its nearest nucleus & \AA$^2$ \\
-4. & Core charge fraction & \texttt{f\_core} & fraction of the charge in the core & -- \\
-5. & \rev{Bond-region} charge fraction & \texttt{f\_bond} & fraction of the charge in the \rev{bond region} & -- \\
-6. & Interstitial charge fraction & \texttt{f\_int} & fraction of the charge in the interstitial region & -- \\
-7. & Non-radial gradient share & \texttt{zeta} & non-radial share of the density gradient (0 for spherical atoms) & -- \\
-8. & Negative-Laplacian volume fraction & \texttt{lnf} & volume fraction with negative Laplacian (charge concentrated) & -- \\
-9. & Negative-Laplacian charge fraction & \texttt{lnf\_charge\_weighted} & fraction of the charge where the Laplacian is negative & -- \\
-10. & Valence Laplacian concentration & \texttt{lap\_concentration\_valence} & share of the absolute Laplacian outside the cores where it is negative & -- \\
-11. & Mean bond ellipticity & \texttt{ellip\_bond\_bounded\_avg} & mean bounded bond ellipticity\rev{~\cite{bader1983}} in the \rev{bond region}: 0 cylindrical, 1 flat & -- \\
-12. & Non-covalent interaction (NCI) volume fraction & \texttt{f\_NCI} & volume fraction of the NCI region (low density, low gradient) & -- \\
-13. & Attractive NCI fraction & \texttt{NCI\_attractive} & fraction of the NCI region that is attractive & -- \\
-14. & Signed NCI density & \texttt{sign\_lambda2\_rho\_mean} & signed mean density of the NCI region (negative where attractive) & e\,bohr$^{-3}$ \\
-15. & Site potential spread & \texttt{V\_spread} & standard deviation of the electronic Hartree potential at the atoms & eV \\
-16. & Interstitial potential minimum & \texttt{V\_int\_min} & lowest electronic Hartree potential in the interstitial region & eV \\
-17. & Mean bond-midpoint density & \texttt{rho\_mid\_mean} & mean density at the bond midpoints & e\,\AA$^{-3}$ \\
-18. & Bond-midpoint density spread & \texttt{rho\_mid\_std} & standard deviation of the density at the bond midpoints & e\,\AA$^{-3}$ \\
+1. & Mean charge distance (\AA) & \texttt{m1} & Mean distance of the charge from its nearest nucleus & \\
+2. & Mean squared charge distance (\AA$^2$) & \texttt{m2} & Mean squared distance of the charge from its nearest nucleus &  \\
+3. & Charge-distance variance (\AA$^2$) & \texttt{sigma\_r2} & variance of the distance of the charge from its nearest nucleus &  \\
+4. & Core charge fraction & \texttt{f\_core} & fraction of the charge in the core &\\
+5. & Bond-region charge fraction & \texttt{f\_bond} & fraction of the charge in the \rev{bond region} & \\
+6. & Interstitial charge fraction & \texttt{f\_int} & fraction of the charge in the interstitial region & \\
+7. & Non-radial gradient share & \texttt{zeta} & non-radial share of the density gradient (0 for spherical atoms) &\\
+8. & Negative-Laplacian volume fraction & \texttt{lnf} & volume fraction with negative Laplacian (charge concentrated) &\\
+9. & Negative-Laplacian charge fraction & \texttt{lnf\_charge\_weighted} & fraction of the charge where the Laplacian is negative & \\
+10. & Valence Laplacian concentration & \texttt{lap\_concentration\_valence} & share of the absolute Laplacian outside the cores where it is negative &\\
+11. & Mean bond ellipticity & \texttt{ellip\_bond\_bounded\_avg} & mean bounded bond ellipticity\rev{~\cite{bader1983}} in the \rev{bond region}: 0 cylindrical, 1 flat &\\
+12. & Non-covalent interaction (NCI) volume fraction & \texttt{f\_NCI} & volume fraction of the NCI region (low density, low gradient) &\\
+13. & Attractive NCI fraction & \texttt{NCI\_attractive} & fraction of the NCI region that is attractive & \\
+14. & Signed NCI density (e\,bohr$^{-3}$) & \texttt{sign\_lambda2\_rho\_mean} & signed mean density of the NCI region (negative where attractive) &  \\
+15. & Site potential spread (eV) & \texttt{V\_spread} & standard deviation of the electronic Hartree potential at the atoms & \\
+16. & Interstitial potential minimum (eV) & \texttt{V\_int\_min} & lowest electronic Hartree potential in the interstitial region & \\
+17. & Mean bond-midpoint density (e\,\AA$^{-3}$) & \texttt{rho\_mid\_mean} & mean density at the bond midpoints & \\
+18. & Bond-midpoint density spread (e\,\AA$^{-3}$) & \texttt{rho\_mid\_std} & standard deviation of the density at the bond midpoints & \\
 \bottomrule
 \end{tabular}
 \end{adjustbox}
@@ -406,9 +364,9 @@ region, and their spread, range, maximum and minimum over the atoms are
 reported. The variance over the
 atoms is also split into two parts that add up to the total. The
 within-element part comes from differences between atoms of the same element,
-such as the Al atoms of kyanite (Al$_2$SiO$_5$), which sit in four different
+\textcolor{red}{such as the Al atoms of kyanite (Al$_2$SiO$_5$), which sit in four different
 surroundings. The between-element part comes from differences between the
-average Al, Si and O atoms.
+    average Al, Si and O atoms.}
 
 A descriptor should describe the material, not the way it was computed. The
 density grid is not set by the material. VASP chooses it from the plane-wave
