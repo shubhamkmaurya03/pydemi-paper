@@ -1,0 +1,83 @@
+\documentclass[10pt,a4paper]{letter}
+\usepackage[top=1.6cm,bottom=1.6cm,left=2cm,right=2cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[hidelinks]{hyperref}
+\usepackage{parskip}
+\usepackage{enumitem}
+
+\signature{Somnath Bhowmick, on behalf of all authors}
+\address{Prof.\ Somnath Bhowmick\\Department of Materials Science and Engineering\\Indian Institute of Technology Kanpur\\Kanpur, Uttar Pradesh 208016, India\\\href{mailto:bsomnath@iitk.ac.in}{bsomnath@iitk.ac.in}}
+\date{25 November 2026}
+
+\begin{document}
+\setlength{\parskip}{5pt}
+\begin{letter}{The Editor\\Journal of Chemical Theory and Computation\\American Chemical Society}
+
+\opening{Dear Editor,}
+
+We submit the manuscript \emph{``Pydemi: A Python Package for Interpretable
+Charge-Density Descriptors for Materials Property Prediction''} by Shubham K
+Maurya, MD Faiz Akhtar and Somnath Bhowmick for consideration as an Article in
+the \emph{Journal of Chemical Theory and Computation}.
+
+The electron density is the central quantity of density-functional theory and
+the most direct picture of chemical bonding that a calculation gives, yet it is
+rarely the input of machine-learning models of material properties. Learned
+representations of the density predict properties well but are hard to
+interpret, while interpretable density analysis, such as the quantum theory of
+atoms in molecules, treats one structure at a time and gives output whose length
+varies from structure to structure. A property model needs the same
+interpretable numbers for every material, computed in the same way for
+thousands of materials, and ideally also for materials without a DFT
+calculation. To our knowledge, no existing tool provides this.
+
+Pydemi turns a VASP \texttt{CHGCAR}, the one density file that every VASP run
+writes, into 54 descriptors of bonding, structure and site heterogeneity. The
+main results are:
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+\item Each descriptor is documented with its formula, units and range, and most
+change by less than 1\% with the grid or the derivative method.
+\item Pydemi computed every descriptor of 6,059 inorganic crystals without a
+failure, in seconds per structure.
+\item Gradient-boosted models on the descriptors alone predict 17 elastic,
+thermal, energetic, electronic and optical properties, the 15 regressions with
+a mean test $R^2$ between 0.84 and 0.95 over 40 random splits. For the bulk, shear and Young's moduli they are more
+accurate than models on the same structures and split that use the full
+density, composition, or the graph neural networks MEGNet and MatTen. SHAP values
+show which descriptors drive each prediction, and ten descriptors per property
+are almost as good as all of them.
+\item With the included ChargE3Net model, the density, and with it every
+descriptor, follows from the crystal structure alone: 42 of the 54 descriptors of
+the predicted densities rank materials almost exactly as their DFT values do, and
+properties predicted from them are nearly as accurate as those from DFT
+densities (bulk modulus test $R^2$ 0.95 against 0.96).
+\end{itemize}
+
+We believe the work suits the journal because its contribution is a validated
+computational method and the software that implements it: the numerical
+treatment of a periodic density grid (spectral and finite-difference
+derivatives, partitions of the cell among the atoms, convergence with the grid
+and the precision), descriptors defined so that they do not change when the cell
+is enlarged, moved or rotated, and a quantitative test of what they carry about
+the properties. Pydemi is open source (MIT license), installed with
+\texttt{pip install pydemi}, covered by 346 automated tests, and runs from
+Python, the command line or a graphical interface. The code is at
+\url{https://github.com/CMSLabIITK/pydemi}, the version described is archived at
+Zenodo (\href{https://doi.org/10.5281/zenodo.24415538}{10.5281/zenodo.24415538}),
+and the documentation is at \url{https://cmslabiitk.github.io/pydemi/}.
+
+The DFT dataset of charge densities was introduced in our earlier work (Kumar
+et al., \emph{J.\ Chem.\ Inf.\ Model.} \textbf{2026}, \emph{66}, 7113), which
+learned a compressed representation of the density. The present manuscript is a
+different contribution: interpretable descriptors, the software that computes
+them, and their use without a DFT calculation.
+
+This manuscript is original, has not been published, and is not under
+consideration elsewhere. All authors have approved the submission and declare no
+competing financial interest. Supporting Information is provided.
+
+\closing{Sincerely,}
+
+\end{letter}
+\end{document}

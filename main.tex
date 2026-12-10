@@ -43,7 +43,7 @@
 \end{tocentry}
 
 \begin{abstract}
-The electronic charge density from a density-functional theory (DFT) calculation describes how a material is bonded, yet it is rarely used as the input of machine-learning models of material properties. Learned density representations predict properties well but are hard to interpret, while interpretable density analysis treats one structure at a time. We present pydemi, an open-source Python package that turns a VASP \texttt{CHGCAR} file into \rev{54} interpretable descriptors of bonding, structure, and site heterogeneity. \rev{Most descriptors change by less than 1\% with the grid or the derivative method, and each} is documented with its formula, units, and range. From the crystal structure alone, pydemi can also predict the density with an included ChargE3Net model; \rev{42 of the 54} descriptors of the predicted densities rank materials almost exactly as their DFT values do. pydemi computed the descriptors of 6,059 inorganic crystals without a failure, in seconds per structure. Gradient-boosted models on the descriptors alone predict 17 elastic, thermal, energetic, electronic and optical properties, mostly with a test $R^2$ between 0.85 and 0.95. SHAP values show which descriptors drive each prediction, and ten descriptors per property are almost as good as all of them. On DFT-relaxed structures unseen by either model, properties predicted from ML-predicted densities are nearly as accurate as those from DFT densities, so \rev{no DFT calculation} is needed. It runs from Python, the command line, or a graphical interface.
+The electronic charge density from a density-functional theory (DFT) calculation describes how a material is bonded, yet it is rarely used as the input of machine-learning models of material properties. Learned density representations predict properties well but are hard to interpret, while interpretable density analysis treats one structure at a time. We present pydemi, an open-source Python package that turns a VASP \texttt{CHGCAR} file into \rev{54} interpretable descriptors of bonding, structure, and site heterogeneity. \rev{Most descriptors change by less than 1\% with the grid or the derivative method, and each} is documented with its formula, units, and range. From the crystal structure alone, pydemi can also predict the density with an included ChargE3Net model; \rev{42 of the 54} descriptors of the predicted densities rank materials almost exactly as their DFT values do. pydemi computed the descriptors of 6,059 inorganic crystals without a failure, in seconds per structure. Gradient-boosted models on the descriptors alone predict 17 elastic, thermal, energetic, electronic and optical properties, \rev{the 15 regressions with a mean test $R^2$ between 0.84 and 0.95 over 40 random splits}. SHAP values show which descriptors drive each prediction, and ten descriptors per property are almost as good as all of them. On DFT-relaxed structures unseen by either model, properties predicted from ML-predicted densities are nearly as accurate as those from DFT densities, so \rev{no DFT calculation} is needed. It runs from Python, the command line, or a graphical interface.
 \end{abstract}
 
 \section{Introduction}
@@ -444,14 +444,18 @@ used when one is available. Technical details are given in Section~S2 of the Sup
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\linewidth]{figures/fig_ml.pdf}
-\caption{Descriptors from predicted densities: the descriptors of the test
+\caption{Descriptors from predicted densities: the descriptors of the \rev{605} test
 structures of the density model, computed from the DFT and from the ChargE3Net
-density, grouped by domain. (a) Spearman rank correlation $\rho_s$ between the two
+density, grouped by domain. (a) \rev{How well the predicted density preserves the
+ranking of the structures by each descriptor:} Spearman rank correlation $\rho_s$ between the two
 sets of values (axis from 0.8 to 1; the \rev{five} descriptors below 0.8 are marked
-with their value; dotted lines at 0.95 and 0.99). (b) Median relative difference
-$|a-b|/\max(|a|,|b|)$ over the structures (logarithmic axis; no bar where both values
-are zero for most structures, as for the non-nuclear maxima). Colours: green
-$\rho_s\geq0.99$, orange $0.95\leq\rho_s<0.99$, red $\rho_s<0.95$. Parity plots of every
+with their value; dotted lines at 0.95 and 0.99). (b) \rev{How far the values themselves
+differ:} median over the structures of the relative difference
+$|a-b|/\max(|a|,|b|)$ \rev{between the DFT value $a$ and the predicted-density value $b$}
+(logarithmic axis, dotted line at 1\%; no bar where both values
+are zero for most structures, as for the non-nuclear maxima). Colours, \rev{in both
+panels set by $\rho_s$ of panel (a), so that a row has the same colour in (a) and (b)}: green
+$\rho_s\geq0.99$ \rev{(37 descriptors)}, orange $0.95\leq\rho_s<0.99$ \rev{(5)}, red $\rho_s<0.95$ \rev{(12)}. Parity plots of every
 descriptor are given in Figs.~S2 and S3 of the Supporting Information.}
 \label{fig:ml}
 \end{figure}
@@ -507,10 +511,16 @@ in the Clarke and Cahill models~\cite{clarke2003,cahill1992}; the formation and
 cohesive energies; the PBE band gap, whether a material is a metal and whether
 its gap is direct; and the refractive index\rev{, $n=\sqrt{\varepsilon_\infty}$ from the
 electronic dielectric constant computed with density-functional perturbation
-theory}~\cite{petousis2017}. We used
-the random split that comes with the dataset~\cite{kumar2026}: 4,847 structures
-for training, 606 for validation and 606 for testing. A material without a
-value for a property is left out for that property only.
+theory}~\cite{petousis2017}. \rev{Because $\varepsilon_\infty$ grows without bound as
+the gap closes and is not defined for a metal, the refractive index was used only
+for the 1,124 materials with a PBE gap of at least 0.5\,eV.} \rev{The test set is
+the 605 test structures of the density model (Section~\ref{sec:ml}), so that the
+property models are tested on structures that neither they nor the density model
+have seen, with the DFT and with the predicted density alike. The other
+structures keep their place in the split that comes with the
+dataset~\cite{kumar2026}, and those of its test set are added to the training
+set: 4,908 structures for training, 546 for validation and 605 for testing.} A
+material without a value for a property is left out for that property only.
 
 For each property we trained three kinds of models on the \rev{54} descriptors: a linear model, a random forest~\rev{\cite{breiman2001,pedregosa2011}}
 and gradient-boosted trees (LightGBM~\cite{ke2017}). The settings of LightGBM
@@ -522,8 +532,8 @@ split each prediction into the contributions of the individual descriptors. We
 also retrained every model on only the ten most important descriptors of its
 property, chosen on the training set. All details are given in
 Section~S3 of the Supporting Information. LightGBM was the most accurate of the
-three models for 16 properties and as accurate as the random forest for the
-direct gap (Supporting Information, Table~S3). Its test scores are
+three models for \rev{all 17 properties, for the direct gap only narrowly ahead of
+the random forest} (Supporting Information, Table~S3). Its test scores are
 given in Table~\ref{tab:properties} and Fig.~\ref{fig:properties}.
 
 \begin{figure}[!tp]
@@ -533,7 +543,7 @@ given in Table~\ref{tab:properties} and Fig.~\ref{fig:properties}.
 mean absolute SHAP value in the LightGBM model with all descriptors on the training
 set. A dot marks a descriptor that is among the ten of a property; its area is
 the descriptor's share of the mean absolute SHAP value and its colour the
-domain. Only the \rev{32} descriptors that are among the ten for at least one property
+domain. Only the \rev{31} descriptors that are among the ten for at least one property
 are shown, ordered by the number of properties for which they are among the ten.}
 \label{fig:top10}
 \end{figure}
@@ -541,15 +551,16 @@ are shown, ordered by the number of properties for which they are among the ten.
 \begin{table}[htbp]
 \centering
 \caption{Test scores of tuned LightGBM models on the pydemi descriptors: $R^2$,
-or ROC-AUC for the two classifications, mean over five seeds (the seed-to-seed
-standard deviations are shown in Fig.~\ref{fig:properties}), with all \rev{54} descriptors and with the ten most important
-descriptors of each property. MAE: mean absolute error with all
-descriptors. $n$: training and test materials.}
+or ROC-AUC for the two classifications, with all \rev{54} descriptors and with the ten most important
+descriptors of each property\rev{; mean $\pm$ standard deviation over 40 random
+splits of the structures (each score itself the mean over five seeds; Section~S3 of
+the Supporting Information)}. MAE: mean absolute error with all
+descriptors\rev{, mean over the splits}. $n$: training and test materials \rev{of a split}.}
 \label{tab:properties}
 \begin{adjustbox}{width=\textwidth}
 \begin{tabular}{llrrccr}
 \toprule
-Property & Units & $n_{train}$ & $n_{test}$ & all descriptors & 10 descriptors & MAE \\
+Property & Units & $n_{train}$ & $n_{test}$ & \rev{$R^2$ accuracy (all descriptors)} & \rev{$R^2$ accuracy (10 descriptors)} & MAE \\
 \midrule
 \csname @@input\endcsname tables/tab_properties.tex
 \bottomrule
@@ -562,26 +573,32 @@ Property & Units & $n_{train}$ & $n_{test}$ & all descriptors & 10 descriptors &
 \includegraphics[width=\textwidth]{figures/fig_properties.pdf}
 \caption{Test scores of LightGBM with all descriptors and with the ten most
 important descriptors of each property: $R^2$, or ROC-AUC for metallicity and the
-direct gap, in per cent; mean over five seeds, error bars one standard
-deviation.}
+direct gap, in per cent; \rev{mean over the 40 random splits of
+Table~\ref{tab:properties}, error bars one standard deviation}.}
 \label{fig:properties}
 \end{figure}
 
 \subsection{Results and interpretation}
 With the descriptors alone, LightGBM predicts every regression property
-except the refractive index with a test $R^2$ between \rev{0.86} and 0.95
-(Table~\ref{tab:properties}, Fig.~\ref{fig:properties}). The refractive index,
-which has the fewest materials, reaches 0.76. Metallicity is classified with a
-ROC-AUC of \rev{0.99} \rev{(73\% of the 605 test materials are metals)}. \rev{The direct
-gap, defined only for materials with a gap,} is classified with \rev{a ROC-AUC of}
-0.79 \rev{(48 of the 163 test materials have a direct gap)}.
+with a test $R^2$ between \rev{0.84 and 0.95}
+(Table~\ref{tab:properties}, Fig.~\ref{fig:properties}). \rev{Because a score on
+one test set also depends on which materials it contains, the scores are the mean
+over 40 random splits; their standard deviation is 0.01 to 0.03. The band gap
+and the elastic constants $C_{12}$ and $C_{44}$ are the hardest regressions ($R^2$ 0.84
+to 0.87).}
+Metallicity is classified with a
+ROC-AUC of \rev{0.98} \rev{(70\% of the materials are metals)}. \rev{The direct
+gap, defined only for materials with a gap,} is classified with \rev{a ROC-AUC of
+0.75 (29\% of these materials have a direct gap)}.
 
-To place these scores, we compared the descriptors with the models of Kumar et~al.~\cite{kumar2026}, which were trained on the same structures with the same
-split (Table~\ref{tab:compare}). These models use a compressed representation of the full density grid,
+To place these scores, we compared the descriptors with the models of Kumar et~al.~\cite{kumar2026}, which were trained on the same structures with \rev{the split
+that comes with the dataset} (Table~\ref{tab:compare}). These models use a compressed representation of the full density grid,
 compositional (Magpie) features, both together, and the graph neural network MEGNet~\cite{chen2019}. We also trained MatTen,
 an equivariant graph neural network for elastic properties~\cite{wen2024}, on
 the same data (Section~S3 of the Supporting Information). For this comparison,
-our models were trained on the target values of Kumar et~al.~\cite{kumar2026}. For the
+our models were trained on the target values of Kumar et~al.~\cite{kumar2026}\rev{, with
+their split (4,847 structures for training, 606 for validation and 606 for
+testing)}. For the
 three moduli and the Debye temperature these are the Materials Project values of
 Table~\ref{tab:properties}, with the Debye temperature given for fewer
 materials. The energy of Kumar et~al. is computed relative to the free
@@ -626,64 +643,67 @@ descriptor (Supporting Information, Fig.~S5). The information is concentrated
 in a few descriptors. Models trained on only the ten most important descriptors
 of each property, chosen on the training set (Fig.~\ref{fig:top10};
 Supporting Information, Table~S4), are almost as accurate as those trained on
-all \rev{54}. Their test score is lower by only 0.01 to \rev{0.08}
+all \rev{54}. Their test score is lower by only \rev{0.005 to 0.07}
 (Table~\ref{tab:properties}). Removing the \rev{16} descriptors that correlate
 strongly with another one ($|\rho_s|\geq0.90$ on the training set) changes the
-test score by at most \rev{0.012 for every property} (Supporting Information, Tables~S5 and S6).
-Across all properties, these lists together use \rev{32 of the 54} descriptors, and
-a few of them appear for most properties, led by \rev{the interstitial charge
-fraction and the NCI volume fraction (13 of the 17 lists each) and the mean
-interstitial density} (Fig.~\ref{fig:top10}). For most
-properties, eight or nine of these ten descriptors are among the \rev{42} that a
+test score by at most \rev{0.017 for every property} (Supporting Information, Tables~S5 and S6).
+Across all properties, these lists together use \rev{31 of the 54} descriptors, and
+a few of them appear for most properties, led by \rev{the NCI volume fraction (13
+of the 17 lists), the interstitial charge fraction (12) and the mean
+interstitial density (11)} (Fig.~\ref{fig:top10}). For \rev{14 of the 17}
+properties, \rev{at least eight} of these ten descriptors are among the \rev{42} that a
 predicted density reproduces well (Section~\ref{sec:ml}). The property models
 should therefore work almost as well with a predicted density, and the next
 paragraph tests this.
 
 The descriptors can also be computed from a predicted density, and we tested
-whether they still serve the property models. We trained the property models
-again with the same protocol, leaving out the 605 test structures of the
-density model, and evaluated them on these structures, which neither the
-density model nor the property models had seen, once with the descriptors of the DFT
+whether they still serve the property models. \rev{The test structures of the
+property models are those of the density model, which neither model had seen.
+We therefore applied the models trained with this split to these
+structures} once with the descriptors of the DFT
 density and once with those of the ChargE3Net density
 (Fig.~\ref{fig:mlprops}). This answers two questions: whether the two routes
 give the same prediction, and how close each prediction is to the DFT value.
-Because these models were trained on fewer materials (4,365 instead of 4,847)
-and tested on other structures, their scores differ from those of
-Table~\ref{tab:properties}, most for the shear-related properties and the
-refractive index.
+\rev{This test set is harder than at least 34 of the 40 random test sets of
+Table~\ref{tab:properties} for $G$, $E$, $C_{44}$, the Debye temperature, the
+transverse sound velocity, both thermal conductivities and the formation energy,
+because a few of its materials are predicted poorly: from the DFT density, $G$,
+$E$ and $C_{44}$ have an $R^2$ of 0.84, 0.86 and 0.82, against 0.89, 0.90 and 0.87
+on average over the random splits. It is easier than most for the band gap and
+metallicity.}
 
 \begin{figure}[!tp]
 \centering
-\includegraphics[width=\textwidth]{figures/fig_ml_properties.pdf}
+\includegraphics[width=\textwidth,height=0.74\textheight,keepaspectratio]{figures/fig_ml_properties.pdf}
 \caption{Properties of the 605 test structures of the density model, predicted
-by property models trained without them from the descriptors of the DFT density
-(grey) and of the ChargE3Net density (blue), against the DFT values; for
-metallicity and the direct gap, ROC curves. $R^2$ and ROC-AUC of each route
-against the DFT values. The refractive index is shown on logarithmic axes.}
+\rev{by LightGBM models that did not see them in training,} from the descriptors of the DFT density
+(grey) and of the ChargE3Net density (blue)\rev{. Top: predicted against actual
+(DFT) values of the 15 regression properties, with the $R^2$ of each route (mean
+over five seeds). Bottom: confusion matrices of the two classifications, actual
+class in rows and predicted class in columns (probability averaged over the
+seeds, class assigned at 0.5), with the number and the share of the structures
+of each actual class; ROC-AUC: mean over five seeds.}}
 \label{fig:mlprops}
 \end{figure}
 
 The two routes give nearly the same predictions. For every regression property
 the $R^2$ between them is at least \rev{0.95, except for the formation energy
-and the refractive index (0.91)}, and they place \rev{97.2\%} of the
+(0.90) and the refractive index (0.93)}, and they place \rev{96.4\%} of the
 structures in the same metal or non-metal class. Accuracy is almost unchanged
 for most properties. The bulk modulus has a test $R^2$ of \rev{0.96 from the DFT
-density and 0.95 from the predicted one}, and most other properties lose
-\rev{less than 0.03}. The losses are largest for \rev{the formation energy (0.07)
-and the band gap (0.04). Among the regression models, the formation energy
-relies most on the 12 descriptors that a predicted density reproduces less well
-(Section~\ref{sec:ml}), together with the refractive index: the 12 carry 26\% of
-the importance in its model, against 12\% in the bulk-modulus model, and the
-bounded bond ellipticity alone causes 36\% of the difference between the two
-routes.} Two properties are weak by both routes. Whether a gap is direct is
-predicted with an ROC-AUC of \rev{0.75 from both densities}. For the refractive
-index, the $R^2$ is \rev{0.79} from the DFT density and \rev{0.58} from
-the predicted one for 128 of the 131 test materials. The other three,
-InAgTe$_2$, LiVRh$_2$ and NaNiN, have DFT refractive indices of 14 to 24, far
-above the 1.4 to 5.5 of the rest. Such large values are rare in the training
-data (12 of 990 materials), and both routes predict values between \rev{3 and 7} for
-these three. With them included, the $R^2$ drops to \rev{0.23 by both routes}
-(Fig.~\ref{fig:mlprops}). All values are given in
+density and 0.95 from the predicted one}, and \rev{the other regression
+properties lose 0.03 or less, except the formation energy (0.08), the
+refractive index (0.05) and the band gap (0.04). The formation energy and the
+refractive index are the two regression models that rely most on the 12 descriptors that a
+predicted density reproduces less well (Section~\ref{sec:ml}): the 12 carry 27\% of the importance
+in the formation-energy model and 25\% in the refractive-index model, against
+12\% in the bulk-modulus model. The bounded bond ellipticity alone causes 37\%
+of the difference between the two routes for the formation energy, and with the
+negative-Laplacian volume fraction 50\% for the refractive index.} Whether a gap
+is direct is predicted poorly by both routes, with an ROC-AUC of \rev{0.75 from
+the DFT and 0.76 from the predicted density; most direct-gap materials are
+classified as indirect (35 and 41 of 54), and the accuracy of 78\% and 76\% is
+little above the 70\% of always answering indirect}. All values are given in
 Section~S4 and Table~S7 of the Supporting Information.
 
 The test structures were relaxed with DFT. Given such a structure, pydemi
