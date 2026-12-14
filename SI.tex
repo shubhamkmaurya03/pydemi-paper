@@ -56,181 +56,206 @@
 \section{Descriptor definitions}
 \label{si:defs}
 
-Each entry below gives the descriptive name of a descriptor, as in Tables~1
-and~2 of the main text, its name in pydemi in parentheses, its units in square
-brackets where it has units, and its definition.
+\rev{Tables~\ref{tab:si_def_bond}, \ref{tab:si_def_struct} and~\ref{tab:si_def_site}
+give the name of each descriptor in pydemi and its formula, with its units in square
+brackets where it has units; the descriptive names are those of Tables~1 and~2 of the
+main text. The bullet points below each table give the physical meaning.}
 
-\paragraph{Notation.} The cell of volume $V$ is divided into $N_v$ voxels $k$ of
-volume $\Delta V=V/N_v$; $\rho_k$ is the density in e\,\AA$^{-3}$ (the
-\texttt{CHGCAR} value divided by $V$), $Q_\mathrm{tot}=\sum_k\rho_k\Delta V$ and
+\paragraph{Notation.} \rev{Symbols used in the tables (the methods are in Section~2 of the main
+text).} The cell of volume $V$ is divided into $N_v$ voxels $k$ of
+volume $\Delta V=V/N_v$; $\rho_k$ is the density in e\,\AA$^{-3}$, $Q_\mathrm{tot}=\sum_k\rho_k\Delta V$ and
 $\langle\rho\rangle=Q_\mathrm{tot}/V$. For each voxel, $i(k)$ is the nearest
-nucleus (periodic images included), $r_k$ its distance and $\hat{\mathbf u}_k$
-the unit vector from that nucleus to the voxel. \rev{The core, bond and interstitial
-regions follow from the covalent radii $R_i$ (Cordero et~al., Dalton Trans.\ 2832,
-2008): with $s_k=\min_i r_{ik}/R_i$ over all nuclei $i$, a voxel is core if
-$s_k\le a$, bond if $a<s_k\le b$ and interstitial if $s_k>b$, with $a=0.79$ and
-$b=1.14$ (Section~2 of the main text).} $\nabla\rho$, $\nabla^2\rho$ and the Hessian eigenvalues
-$\lambda_1\le\lambda_2\le\lambda_3$ are computed spectrally on the periodic grid.
+nucleus, $r_k$ its distance and $\hat{\mathbf u}_k$
+the unit vector from that nucleus to the voxel. \rev{With $s_k=\min_i r_{ik}/R_i$, the core,
+bond and interstitial regions are $s_k\le a$, $a<s_k\le b$ and $s_k>b$.} $\lambda_1\le\lambda_2\le\lambda_3$
+are the eigenvalues of the Hessian of $\rho$.
+\rev{The NCI region is $\mathcal N=\{k:\mathrm{RDG}_k<0.5,\ \rho_k<0.05$ a.u.$\}$, with the
+reduced density gradient $\mathrm{RDG}=|\nabla\rho|/\big(2(3\pi^2)^{1/3}\rho^{4/3}\big)$.
+$V_k$ is the Hartree potential energy of the electrons. $\mathrm{mean}$, $\mathrm{std}$, $\min$
+and $\max$ over a set of voxels, sites or bonds are taken over that set only.}
 Quantities defined in atomic units (NCI, information measures) are evaluated in
 bohr. A descriptor that is undefined for a special input returns a documented
 constant and sets a flag.
+\rev{For the site descriptors, each voxel is assigned to an atom $i$ with weight $w_i(k)$
+(nearest atom by default, Becke cells optionally), and each atom gets
+$m_1^{(i)}=\sum_k w_i(k)\rho_k r_{ik}/\sum_k w_i(k)\rho_k$,
+$f_\mathrm{bond}^{(i)}=\sum_{a<s_k\le b}w_i(k)\rho_k/\sum_k w_i(k)\rho_k$ and
+$\zeta^{(i)}=1-\sum_k w_i(k)|\nabla\rho_k\cdot\hat{\mathbf u}_{ik}|/\sum_k w_i(k)|\nabla\rho_k|$.
+$x_e$ is the site fraction of element $e$, $\bar X_e$ the mean of $X^{(i)}$ over the sites of
+$e$ and $\bar X$ the mean over all sites.}
 
+% --------------------------------------------------------------------------
 \subsection{Bonding (18)}
-\begin{description}\sloppy
-\item[Mean charge distance, mean squared charge distance, charge-distance variance] (\dn{m1}, \dn{m2}, \dn{sigma_r2}) [\AA, \AA$^2$, \AA$^2$]
-$m_n=\sum_k\rho_k r_k^n/\sum_k\rho_k$, $\sigma_r^2=m_2-m_1^2$: mean distance of
-the charge from its nearest nucleus, second moment and radial spread.
-\item[Core, \rev{bond-region} and interstitial charge fractions] (\dn{f_core}, \dn{f_bond}, \dn{f_int}) fraction of the charge in the core,
-bond and interstitial \rev{regions}; they sum to one.
-\item[Non-radial gradient share] (\dn{zeta}) [0--1] $\zeta=1-\sum_k|\nabla\rho_k\cdot\hat{\mathbf u}_k|/\sum_k|\nabla\rho_k|$:
-zero for spherical, non-overlapping atoms.
-\item[Negative-Laplacian volume fraction] (\dn{lnf}) $N_v^{-1}\sum_k\mathbf 1[\nabla^2\rho_k<0]$: volume fraction where
-charge is concentrated.
-\item[Negative-Laplacian charge fraction] (\dn{lnf_charge_weighted}) $\sum_{\nabla^2\rho_k<0}\rho_k/\sum_k\rho_k$: the
-same as a charge fraction.
-\item[Valence Laplacian concentration] (\dn{lap_concentration_valence})
-\rev{$\sum_{s_k>a,\,\nabla^2\rho_k<0}|\nabla^2\rho_k|/\sum_{s_k>a}|\nabla^2\rho_k|$}: the share of
-the absolute Laplacian outside the cores where it is negative. Over the whole cell the same ratio is
-$\tfrac12$ for every density, because $\int\nabla^2\rho\,\mathrm dV=0$ on a periodic grid.
-\item[Mean bond ellipticity] (\dn{ellip_bond_bounded_avg}) [0--1) mean of $1-\lambda_2/\lambda_1=\varepsilon/(1+\varepsilon)$
-over the \rev{bond-region} voxels with $\lambda_2<0$: zero for cylindrical charge.
-\rev{With $b=\varepsilon/(1+\varepsilon)$, $\varepsilon=b/(1-b)$ recovers the usual ellipticity,
-so $b$ orders the voxels as $\varepsilon$ does; its slope $1/(1+\varepsilon)^2$ is 1 at
-$\varepsilon=0$ and 0.25 at $\varepsilon=1$, so only large values, where $\lambda_2\to0$, are
-compressed. The descriptor is a voxel average over the bond region, not the ellipticity at the
-bond critical points.}
-\item[NCI volume fraction] (\dn{f_NCI}) volume fraction of the NCI region
-$\{s_k<0.5,\ \rho_k<0.05$ a.u.$\}$, with
-$s=|\nabla\rho|/\big(2(3\pi^2)^{1/3}\rho^{4/3}\big)$.
-\item[Attractive NCI fraction] (\dn{NCI_attractive}) fraction of the NCI voxels with $\lambda_2<0$.
-\item[Signed NCI density] (\dn{sign_lambda2_rho_mean}) [e\,bohr$^{-3}$] mean of
-$\mathrm{sign}(\lambda_2)\rho$ over the NCI region.
-\item[Site potential spread, interstitial potential minimum] (\dn{V_spread}, \dn{V_int_min}) [eV] standard deviation of the Hartree
-potential energy $V(\mathbf G)=4\pi k_e\rho(\mathbf G)/|\mathbf G|^2$ (cell
-average zero) over the atomic sites; its minimum in the interstitial \rev{region}.
-\item[Mean bond-midpoint density, bond-midpoint density spread] (\dn{rho_mid_mean}, \dn{rho_mid_std}) [e\,\AA$^{-3}$] mean and standard
-deviation of $\rho$, by Fourier interpolation, at the midpoints of the
-first-shell bonds ($|\mathbf R_{ij}|\le1.1\,d_i$, $d_i$ the nearest-neighbour
-distance of atom $i$).
-\end{description}
 
+\begin{table}[H]
+\centering\footnotesize\color{blue}
+\caption{\rev{Bonding descriptors.}}
+\label{tab:si_def_bond}
+\renewcommand{\arraystretch}{1.08}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.33\textwidth}>{\raggedright\arraybackslash}p{0.63\textwidth}@{}}
+\toprule
+Variable name & Formula \\
+\midrule
+\dn{m1} & $m_1=\sum_k\rho_k r_k/\sum_k\rho_k$ \ [\AA] \\
+\dn{m2} & $m_2=\sum_k\rho_k r_k^2/\sum_k\rho_k$ \ [\AA$^2$] \\
+\dn{sigma_r2} & $\sigma_r^2=m_2-m_1^2$ \ [\AA$^2$] \\
+\dn{f_core} & $\sum_{s_k\le a}\rho_k/\sum_k\rho_k$ \\
+\dn{f_bond} & $\sum_{a<s_k\le b}\rho_k/\sum_k\rho_k$ \\
+\dn{f_int} & $\sum_{s_k>b}\rho_k/\sum_k\rho_k$ \\
+\dn{zeta} & $\zeta=1-\sum_k|\nabla\rho_k\cdot\hat{\mathbf u}_k|/\sum_k|\nabla\rho_k|$ \ [0--1] \\
+\dn{lnf} & $N_v^{-1}\sum_k\mathbf 1[\nabla^2\rho_k<0]$ \\
+\dn{lnf_charge_weighted} & $\sum_{\nabla^2\rho_k<0}\rho_k/\sum_k\rho_k$ \\
+\dn{lap_concentration_valence} & $\sum_{s_k>a,\,\nabla^2\rho_k<0}|\nabla^2\rho_k|\big/\sum_{s_k>a}|\nabla^2\rho_k|$ \\
+\dn{ellip_bond_bounded_avg} & $\mathrm{mean}_{a<s_k\le b,\ \lambda_{2,k}<0}\,(1-\lambda_{2,k}/\lambda_{1,k})$ \ [0--1) \\
+\dn{f_NCI} & $|\mathcal N|/N_v$ \\
+\dn{NCI_attractive} & $|\{k\in\mathcal N:\lambda_{2,k}<0\}|/|\mathcal N|$ \\
+\dn{sign_lambda2_rho_mean} & $\mathrm{mean}_{k\in\mathcal N}\,\mathrm{sign}(\lambda_{2,k})\rho_k$ \ [e\,bohr$^{-3}$] \\
+\dn{V_spread} & $\mathrm{std}_i\,V(\mathbf R_i)$ over the atomic sites \ [eV] \\
+\dn{V_int_min} & $\min_{s_k>b}V_k$ \ [eV] \\
+\dn{rho_mid_mean} & $\mathrm{mean}_{ij}\,\rho\big(\tfrac12(\mathbf R_i+\mathbf R_j)\big)$ over the bonds $|\mathbf R_{ij}|\le1.1\,d_i$ \ [e\,\AA$^{-3}$] \\
+\dn{rho_mid_std} & $\mathrm{std}_{ij}\,\rho\big(\tfrac12(\mathbf R_i+\mathbf R_j)\big)$ over the same bonds \ [e\,\AA$^{-3}$] \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+{\def\baselinestretch{1}\selectfont\rev{\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+\item \dn{m1}, \dn{m2}, \dn{sigma_r2}: how far the charge lies from its nearest
+nucleus on average, and how widely it is spread; large for diffuse, delocalized charge.
+\item \dn{f_core}, \dn{f_bond}, \dn{f_int}: the share of the charge in the cores, between
+neighbouring atoms and in the empty space; they add up to one.
+\item \dn{zeta}: the share of the density gradient that does not point to the nearest nucleus.
+It is zero for spherical atoms that do not overlap and grows as bonds distort the atoms.
+\item \dn{lnf}, \dn{lnf_charge_weighted}: the volume and the charge where the Laplacian is
+negative, that is, where charge is locally concentrated.
+\item \dn{lap_concentration_valence}: the same balance outside the cores. Over the whole cell
+the ratio is $\tfrac12$ for every density, because $\int\nabla^2\rho\,\mathrm dV=0$ on a
+periodic grid, so only the valence region carries information.
+\item \dn{ellip_bond_bounded_avg}: how far the charge in the bonds is from cylindrical; zero
+for $\sigma$-like bonds. With $\varepsilon$ the usual ellipticity the summand is
+$\varepsilon/(1+\varepsilon)$, which orders the voxels as $\varepsilon$ does and stays finite
+where $\lambda_2\to0$. It is a voxel average over the bond region, not the ellipticity at the
+bond critical points.
+\item \dn{f_NCI}, \dn{NCI_attractive}, \dn{sign_lambda2_rho_mean}: the volume of weak,
+non-covalent interaction regions, the share of them that is attractive ($\lambda_2<0$) and
+their signed strength.
+\item \dn{V_spread}, \dn{V_int_min}: how much the electrostatic potential differs between the
+atomic sites (a measure of charge transfer between them) and how deep it is in the empty space.
+\item \dn{rho_mid_mean}, \dn{rho_mid_std}: the charge shared at the middle of the first-shell
+bonds ($d_i$ is the nearest-neighbour distance of atom $i$; the density is Fourier
+interpolated) and how much it varies from bond to bond.
+\end{itemize}}\par}
+
+% --------------------------------------------------------------------------
 \subsection{Structural (\rev{18})}
-\begin{description}\sloppy
-\item[Percolation densities] (\dn{rho_perc_a}, \dn{rho_perc_b}, \dn{rho_perc_c}) [e\,\AA$^{-3}$]
-$\max\{c:\{\rho>c\}$ contains a cluster that winds around the cell along
-$\mathbf a_\alpha\}$: density at the bottleneck of the best connecting path.
-\item[Percolation anisotropy] (\dn{perc_anisotropy}) $(\max_\alpha-\min_\alpha)\rho_{\mathrm{perc},\alpha}/\mathrm{mean}_\alpha\rho_{\mathrm{perc},\alpha}$.
-\item[Density maxima and minima per volume] (\dn{n_max}, \dn{n_min}) [\AA$^{-3}$] voxels higher (lower) than all 26
-neighbours, per volume.
-\item[Non-nuclear maxima per volume, non-nuclear-maximum charge] (\dn{n_NNM}, \dn{Q_NNM}) maxima \rev{outside every core sphere ($s_k>a$)},
-per volume [\AA$^{-3}$]; charge in their steepest-ascent basins over
-$Q_\mathrm{tot}$.
-\item[Minimum density, relative minimum density, mean interstitial density] (\dn{rho_min}, \dn{rho_min_ratio}, \dn{rho_int_mean}) $\min_k\rho_k$
-[e\,\AA$^{-3}$]; $\rho_{\min}/\langle\rho\rangle$; mean $\rho$ over the
-interstitial \rev{region} [e\,\AA$^{-3}$].
-\item[Gradient-direction eigenvalues] (\dn{T_eigenvalues_t1}, \dn{_t2}, \dn{_t3}) sorted eigenvalues of
-$T_{ab}=\sum_k\partial_a\rho_k\partial_b\rho_k/\sum_k|\nabla\rho_k|^2$ (trace 1;
-all $\tfrac13$ for a cubic crystal).
-\item[Gradient fractional anisotropy] (\dn{charge_FA}) [0--1] $\sqrt{3/2}\,\lVert T-\tfrac13I\rVert_F/\lVert T\rVert_F$.
-\item[Shannon entropy] (\dn{shannon_entropy}) $S=-\int\tilde\rho\ln\tilde\rho\,dV-\ln V$ with
-\rev{$\tilde\rho=\rho_+/\int\rho_+\,dV$, where $\rho_+=\max(\rho,0)$, so that points with
-$\rho\le0$ contribute nothing (Section~\ref{si:stability}, PAW pseudo-densities)}; zero for a uniform density.
-\item[Disequilibrium] (\dn{disequilibrium}) $D=V\int\tilde\rho^{\,2}\,dV$; one for a uniform density.
-\item[LMC complexity] (\dn{LMC_complexity}) $C=De^{S}$.
-\end{description}
 
+\begin{table}[H]
+\centering\footnotesize\color{blue}
+\caption{\rev{Structural descriptors.}}
+\label{tab:si_def_struct}
+\renewcommand{\arraystretch}{1.08}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.33\textwidth}>{\raggedright\arraybackslash}p{0.63\textwidth}@{}}
+\toprule
+Variable name & Formula \\
+\midrule
+\dn{rho_perc_a}, \dn{_b}, \dn{_c} & $\rho_{\mathrm{perc},\alpha}=\max\{c:\{\rho>c\}$ has a cluster that winds around the cell along $\mathbf a_\alpha\}$ \ [e\,\AA$^{-3}$] \\
+\dn{perc_anisotropy} & $(\max_\alpha\rho_{\mathrm{perc},\alpha}-\min_\alpha\rho_{\mathrm{perc},\alpha})/\mathrm{mean}_\alpha\rho_{\mathrm{perc},\alpha}$ \\
+\dn{n_max} & number of voxels higher than all 26 neighbours$/V$ \ [\AA$^{-3}$] \\
+\dn{n_min} & number of voxels lower than all 26 neighbours$/V$ \ [\AA$^{-3}$] \\
+\dn{n_NNM} & number of maxima with $s_k>a$ (non-nuclear maxima)$/V$ \ [\AA$^{-3}$] \\
+\dn{Q_NNM} & $\sum_{k\in\mathcal B}\rho_k\Delta V/Q_\mathrm{tot}$, $\mathcal B$ the steepest-ascent basins of the non-nuclear maxima \\
+\dn{rho_min} & $\rho_{\min}=\min_k\rho_k$ \ [e\,\AA$^{-3}$] \\
+\dn{rho_min_ratio} & $\rho_{\min}/\langle\rho\rangle$ \\
+\dn{rho_int_mean} & $\mathrm{mean}_{s_k>b}\,\rho_k$ \ [e\,\AA$^{-3}$] \\
+\dn{T_eigenvalues_t1}, \dn{_t2}, \dn{_t3} & eigenvalues $t_1\le t_2\le t_3$ of $T_{ab}=\sum_k\partial_a\rho_k\,\partial_b\rho_k\big/\sum_k|\nabla\rho_k|^2$ \\
+\dn{charge_FA} & $\sqrt{3/2}\,\lVert T-\tfrac13I\rVert_F/\lVert T\rVert_F$ \ [0--1] \\
+\dn{shannon_entropy} & $S=-\int\tilde\rho\ln\tilde\rho\,\mathrm dV-\ln V$, $\tilde\rho=\rho_+/\int\rho_+\,\mathrm dV$, $\rho_+=\max(\rho,0)$ \\
+\dn{disequilibrium} & $D=V\int\tilde\rho^{\,2}\,\mathrm dV$ \\
+\dn{LMC_complexity} & $C=D\,e^{S}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+{\def\baselinestretch{1}\selectfont\rev{\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+\item \dn{rho_perc_a}, \dn{_b}, \dn{_c}: the density at the bottleneck of the best connected
+path of charge across the cell along each lattice vector; high when the charge forms a
+continuous network, as in metals and covalent solids.
+\item \dn{perc_anisotropy}: how much that connectivity depends on the direction; zero when it
+is the same along all three.
+\item \dn{n_max}, \dn{n_min}: how many density maxima and minima there are per volume, a measure
+of how structured the density is.
+\item \dn{n_NNM}, \dn{Q_NNM}: maxima away from the nuclei and the charge that flows to them;
+they mark charge trapped between atoms, as in electrides or strongly bonded light elements.
+\item \dn{rho_min}, \dn{rho_min_ratio}, \dn{rho_int_mean}: how empty the emptiest point and the
+interstitial region are, in absolute terms and relative to the mean density.
+\item \dn{T_eigenvalues_t1}, \dn{_t2}, \dn{_t3}, \dn{charge_FA}: whether the density gradient
+prefers some directions; $T$ has trace one and all eigenvalues equal $\tfrac13$ for a cubic
+crystal, where the fractional anisotropy is zero.
+\item \dn{shannon_entropy}, \dn{disequilibrium}, \dn{LMC_complexity}: how uniformly the charge
+fills the cell. $S$ is zero and $D$ is one for a uniform density; $S$ falls and $D$ grows as
+the charge is localized, and $C$ combines the two. Points with $\rho\le0$, which occur in PAW
+pseudo-densities (Section~\ref{si:chgcar}), contribute nothing.
+\end{itemize}}\par}
+
+% --------------------------------------------------------------------------
 \subsection{Site heterogeneity (18)}
-Each voxel is assigned to an atom with weight $w_i(k)$ (nearest atom by default;
-\rev{Becke cells} optionally), and three per-atom quantities are
-computed:
-\begin{equation}
-\begin{gathered}
-m_1^{(i)}=\frac{\sum_k w_i(k)\rho_k r_{ik}}{\sum_k w_i(k)\rho_k},\quad
-f_\mathrm{bond}^{(i)}=\frac{\sum_{\rev{a<s_k\le b}}w_i(k)\rho_k}{\sum_k w_i(k)\rho_k},\\
-\zeta^{(i)}=1-\frac{\sum_k w_i(k)|\nabla\rho_k\cdot\hat{\mathbf u}_{ik}|}{\sum_k w_i(k)|\nabla\rho_k|}.
-\end{gathered}
-\end{equation}
-\rev{Under every partition, $f_\mathrm{bond}^{(i)}$ gives each voxel to the
-nucleus with the smallest $r_{ik}/R_i$ instead: the sphere that puts a voxel in
-the bond region also names its atom. The bond regions of the atoms then add up
-to that of the cell, and the six site descriptors of $f_\mathrm{bond}$ do not
-depend on the partition.} For each $X\in\{m_1,f_\mathrm{bond},\zeta\}$ the descriptors are
-the site spread \dn{X_site_std} ($\mathrm{std}_iX^{(i)}$), the site range
-\dn{X_site_range}, the site maximum and minimum \dn{X_site_max} and
-\dn{X_site_min}, the within-element variance \dn{X_within_element_var}
-($\sum_e x_e\mathrm{Var}_{i\in e}X^{(i)}$) and the between-element variance
-\dn{X_between_element_var} ($\sum_e x_e(\bar X_e-\bar X)^2$), with $x_e$ the site fraction of element $e$;
-the last two add up to $\mathrm{Var}_iX^{(i)}$. The within-element variance is \rev{zero}
-(flagged) when no element has two or more atoms in the cell\rev{ (421 structures of
-the dataset), the value every supercell of such a structure gives}, and the between-element
-variance is zero (flagged) for an elemental crystal.
 
-% ==========================================================================
-\section{Sensitivity and transfer per descriptor}
-\label{si:stability}
+\begin{table}[H]
+\centering\footnotesize\color{blue}
+\caption{\rev{Site-heterogeneity descriptors. $X^{(i)}$ is $m_1^{(i)}$ [\AA] for the names
+that begin with \dn{m1}, $f_\mathrm{bond}^{(i)}$ for \dn{f_bond} and $\zeta^{(i)}$ for
+\dn{zeta}; the units of the descriptors follow ([\AA] or [\AA$^2$] for $m_1$).}}
+\label{tab:si_def_site}
+\renewcommand{\arraystretch}{1.08}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.33\textwidth}>{\raggedright\arraybackslash}p{0.63\textwidth}@{}}
+\toprule
+Variable name & Formula \\
+\midrule
+\dn{m1_site_std} & $\mathrm{std}_i\,m_1^{(i)}$ \ [\AA] \\
+\dn{m1_site_range} & $\max_i m_1^{(i)}-\min_i m_1^{(i)}$ \ [\AA] \\
+\dn{m1_site_max} & $\max_i m_1^{(i)}$ \ [\AA] \\
+\dn{m1_site_min} & $\min_i m_1^{(i)}$ \ [\AA] \\
+\dn{m1_within_element_var} & $\sum_e x_e\,\mathrm{Var}_{i\in e}\,m_1^{(i)}$ \ [\AA$^2$] \\
+\dn{m1_between_element_var} & $\sum_e x_e\,(\bar m_{1,e}-\bar m_1)^2$ \ [\AA$^2$] \\
+\midrule
+\dn{f_bond_site_std} & $\mathrm{std}_i\,f_\mathrm{bond}^{(i)}$ \\
+\dn{f_bond_site_range} & $\max_i f_\mathrm{bond}^{(i)}-\min_i f_\mathrm{bond}^{(i)}$ \\
+\dn{f_bond_site_max} & $\max_i f_\mathrm{bond}^{(i)}$ \\
+\dn{f_bond_site_min} & $\min_i f_\mathrm{bond}^{(i)}$ \\
+\dn{f_bond_within_element_var} & $\sum_e x_e\,\mathrm{Var}_{i\in e}\,f_\mathrm{bond}^{(i)}$ \\
+\dn{f_bond_between_element_var} & $\sum_e x_e\,(\bar f_{\mathrm{bond},e}-\bar f_\mathrm{bond})^2$ \\
+\midrule
+\dn{zeta_site_std} & $\mathrm{std}_i\,\zeta^{(i)}$ \\
+\dn{zeta_site_range} & $\max_i\zeta^{(i)}-\min_i\zeta^{(i)}$ \\
+\dn{zeta_site_max} & $\max_i\zeta^{(i)}$ \\
+\dn{zeta_site_min} & $\min_i\zeta^{(i)}$ \\
+\dn{zeta_within_element_var} & $\sum_e x_e\,\mathrm{Var}_{i\in e}\,\zeta^{(i)}$ \\
+\dn{zeta_between_element_var} & $\sum_e x_e\,(\bar\zeta_e-\bar\zeta)^2$ \\
+\bottomrule
+\end{tabular}
+\end{table}
 
-This section gives, for every descriptor, its sensitivity to the numerical
-choices (Section~3 of the main text) and its transfer to predicted densities
-(Section~4 of the main text).
+{\def\baselinestretch{1}\selectfont\rev{\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+\item $m_1^{(i)}$, $f_\mathrm{bond}^{(i)}$, $\zeta^{(i)}$: how diffuse the charge of atom $i$
+is, how much of it lies in bonds, and how much bonding distorts it from a sphere.
+For $f_\mathrm{bond}^{(i)}$ the bond-region voxels go to the nucleus with the smallest
+$r_{ik}/R_i$ under every partition (Section~2 of the main text).
+\item \dn{X_site_std}, \dn{X_site_range}: how different the atoms of the crystal are; zero
+when all sites are alike.
+\item \dn{X_site_max}, \dn{X_site_min}: the most extreme site, such as the most diffuse or the
+most strongly bonded atom.
+\item \dn{X_within_element_var}, \dn{X_between_element_var}: whether the differences come from
+atoms of the same element in different environments or from different elements; the two
+add up to $\mathrm{Var}_iX^{(i)}$. The within-element variance is zero (flagged) when no
+element has two or more atoms in the cell (421 structures of the dataset), the value every
+supercell of such a structure gives, and the between-element variance is zero (flagged) for
+an elemental crystal.
+\end{itemize}}\par}
 
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=\textwidth]{figures/fig_si_stability.pdf}
-\caption{Sensitivity of the \rev{54} descriptors to every choice (labels coloured by
-domain): median relative change $|a-b|/\max(|a|,|b|)$ when the grid is
-Fourier-coarsened to 80\% of its points per axis\rev{,} when the FFT
-derivatives are replaced by fourth- or second-order central differences \rev{(200
-structures each)}, when the nearest-atom partition is replaced by \rev{Becke cells}
-(300 structures), and when the descriptors are computed from the
-ChargE3Net prediction instead of the DFT density (605 test structures, Section~4
-of the main text). Dots mark choices a descriptor does not depend on. The large values of the
-within-element variances on the coarsened grid and of the percolation
-anisotropy reflect a near-zero reference value; those of the heterogeneity
-descriptors under \rev{Becke cells} reflect a change of definition.}
-\label{fig:si_stability}
-\end{figure}
+\subsection{\rev{Limits of a \texttt{CHGCAR}}}
+\label{si:chgcar}
 
-\rev{\paragraph{Absolute changes.} Relative changes mislead for values close to
-zero, so Table~\ref{tab:si_stability} also gives the absolute change in units of
-the standard deviation (SD) of each descriptor over the dataset. In the median structure, no
-descriptor changes by more than 0.04\,SD in any test. With fourth-order
-differences, all 54 descriptors change by less than 0.1\,SD in 95\% of the
-structures and keep the order of the structures ($\rho_s\geq0.95$); with
-second-order differences, 52 do so (not the bounded bond ellipticity,
-0.15\,SD, and the second gradient-direction eigenvalue, $\rho_s=0.90$) and 46 on
-the coarser grid. The eight sensitive to the grid are the counts of density
-maxima, minima and non-nuclear maxima and the charge of the non-nuclear maxima,
-because a coarser grid can miss a small extremum; the three within-element
-variances, which are close to zero for most structures and keep their order
-less well ($\rho_s=0.82$); and the site range of $f_\mathrm{bond}$ (0.11\,SD).
-The fractional anisotropy changes by 20\% with second-order differences in
-relative terms but by less than 0.05\,SD in 95\% of the structures.}
-
-\paragraph{Atomic partition.} The whole-cell descriptors do not depend on the
-partition\rev{, and neither do the six site descriptors of $f_\mathrm{bond}$, whose
-per-atom regions follow the spheres under every partition
-(Section~\ref{si:defs}). The 12 site descriptors of $m_1$ and $\zeta$} do, by definition, because each partition
-defines different per-atom regions (300 structures). Becke cells, which like
-the nearest-atom partition ignore atomic size, preserve the ranking of the
-structures by the site standard deviations \rev{of $m_1$ and $\zeta$ (Spearman
-$\rho_s=0.99$ and 0.98).}
-
-\paragraph{Quantities pydemi does not offer.} Some standard quantities of
-density analysis cannot be computed reliably from a \texttt{CHGCAR}. The
-electron localization function and the kinetic, potential and total energy
-densities need the kinetic-energy density, which a \texttt{CHGCAR} does not
-contain; a gradient expansion of the kinetic energy (references in Section~1
-of the main text) gives only an approximation, whose third-derivative terms
-changed by 20--25\% with the derivative scheme or the grid. The voxel-averaged
-bond ellipticity $\varepsilon=\lambda_1/\lambda_2-1$ diverges where
-$\lambda_2\to0^-$\rev{;} pydemi uses the bounded form
-$\varepsilon/(1+\varepsilon)=1-\lambda_2/\lambda_1$, which changes by \rev{0.23\%} on
-the coarsened grid, 0.18\% with fourth-order and \rev{0.84\%} with second-order
-differences. The numbers of saddle points of $\rho$ changed by 17--20\% on the
-coarsened grid, and the grid census of critical points satisfied the Morse
-relation of a periodic cell for only 9.1\% of the structures, so only maxima and
-minima are counted. Magnetization densities are not used, because the predicted
-densities of Section~4 of the main text have none.
+\rev{\paragraph{Critical points.} Saddle points of the density are not counted,
+because they cannot be located reliably on a grid; only maxima and minima are.}
 
 \paragraph{PAW pseudo-densities.} A \texttt{CHGCAR} holds the pseudo-valence
 density plus the compensation charge of the PAW method, which is pseudized
@@ -242,89 +267,40 @@ core sphere: 11\% of the structures have such maxima, against 6\% when all
 maxima inside the augmentation spheres are excluded, which would need the
 augmentation radii, not part of a \texttt{CHGCAR}}. The interstitial density and the percolation levels, whose bottlenecks
 lie near the sphere radius where pseudo and all-electron densities nearly
-agree, are not affected. \rev{The Shannon entropy and the disequilibrium use only
-the positive part of the density (Section~\ref{si:defs}). All other descriptors, including
-the moments $m_n$ and the region fractions, use $\rho$ as it is, negative values included.
+agree, are not affected. \rev{Except for the Shannon entropy and the disequilibrium (Section~\ref{si:defs}),
+all descriptors, including the moments $m_n$ and the region fractions, use $\rho$ as it
+is, negative values included.
 These values hold a median of $3.1\times10^{-4}$ of the valence charge and, in all but three
 structures, lie within 0.5\,\AA{} of a nucleus.}
 
-\begin{table}[htbp]
-\centering
-\caption{Median relative change (\%) of each descriptor when the grid is
-coarsened to 80\% per axis, the FFT derivatives are replaced by fourth- or
-second-order differences, and the nearest-atom partition by \rev{Becke cells}
-(sample sizes as in Fig.~\ref{fig:si_stability}; -- = does not depend
-on the choice), and the Spearman correlation $\rho_s$ and median relative error
-(\%) between the descriptors of the DFT and ChargE3Net-predicted densities of the
-605 test structures. Relative change: $|a-b|/\max(|a|,|b|)$. \rev{Abs.: absolute
-change $|a-b|$ in units of the standard deviation of the descriptor over the 6,059
-structures of the dataset, 95th percentile over the 200 structures; $\rho_s$ (grid): Spearman
-correlation between the values on the two grids.}}
-\label{tab:si_stability}
-\scriptsize
-\renewcommand{\arraystretch}{0.85}
-\begin{adjustbox}{max width=\textwidth}
-\begin{tabular}{lccccccccc}
-\toprule
- & \multicolumn{3}{c}{Grid 80\%} & FD4 & \multicolumn{2}{c}{FD2} & & & \\
-\cmidrule(lr){2-4} \cmidrule(lr){6-7}
-Descriptor & Rel. & \rev{Abs.} & \rev{$\rho_s$} & Rel. & Rel. & \rev{Abs.} & Becke & $\rho_s$ (ML) & ML error \\
-\midrule
-\csname @@input\endcsname tables/tab_si_descriptors.tex 
-\bottomrule
-\end{tabular}
-\end{adjustbox}
-\end{table}
+
+% ==========================================================================
+\section{\rev{Descriptors of predicted densities}}
+\label{si:ml}
 
 \paragraph{Density model.} The ChargE3Net architecture is used unchanged
 (three interaction layers, $l_{\max}=4$, 4\,\AA{} cutoff; 1.9 million
 parameters). The error of a predicted density is measured by the normalized
 mean absolute percentage error,
 $\mathrm{NMAPE}=100\%\times\sum_k|\rho_k^\mathrm{pred}-\rho_k^\mathrm{DFT}|/\sum_k|\rho_k^\mathrm{DFT}|$,
-over the grid points $k$. The checkpoint shipped with pydemi (8\,MB) was
-fine-tuned from the published Materials Project checkpoint on the densities of
-the dataset (5,152 training, 302 validation and 605 test structures). The
-Adam optimizer was used with a learning rate of $5\times10^{-4}$, multiplied by
-$0.96^{s/3000}$ after $s$ steps, on batches of 8 structures with the density at
-200 random grid points of each, and the mean absolute error of these values as
-the loss. After each of the 78 passes over the training set (50,232 steps, about
-18 hours on one NVIDIA RTX A5000), the NMAPE was computed on 400 grid points of
-each validation structure, and the checkpoint with the lowest value (step
-47,656) was kept. On 1,000 random grid points of each test structure, the
-released weights used as they are give a median NMAPE of 32\%, because \rev{they
-stand for the PAW potentials of the Materials Project, in which some elements
-have a different number of valence electrons}; the same network trained from scratch on the dataset
-(200,000 steps) gives 0.78\%, and the fine-tuned model 0.59\%, better than the
-one from scratch for 470 of the 605 structures. The prediction grid is the
-one VASP chooses for a 500\,eV cutoff with accurate precision, which reproduces
-the grids of all calculations of the dataset. The predicted density is rescaled
-to the valence electron count \rev{the structure has in the calculations of the
-dataset}, and the model, the checkpoint hash and the scale factor are recorded
-with the result. The copy of the network in pydemi reproduces the
-predictions of the original ChargE3Net code to $6\times10^{-7}$ of the peak
-density for the structures checked.
+over the grid points $k$. \rev{The network was fine-tuned from the published Materials
+Project checkpoint (Section~4 of the main text) with the Adam optimizer and the mean
+absolute error of the density at random grid points as the loss, and the checkpoint
+with the lowest validation NMAPE was kept (about 18 hours on one NVIDIA RTX A5000).}
+On 1,000 random grid points of each test structure, the
+released weights used as they are give a median NMAPE of 32\%\rev{,} the same network
+trained from scratch on the dataset gives 0.78\%, and the fine-tuned model 0.59\%,
+better than the one from scratch for 470 of the 605 structures. The copy of the
+network in pydemi reproduces the predictions of the original ChargE3Net code to
+$6\times10^{-7}$ of the peak density for the structures checked.
+Predicting a density with ChargE3Net takes about 0.35\,ms per pair of an atom
+and a grid point within the 4\,\AA{} cutoff on one CPU core; for the $40^3$ grid
+of BeCo (2 million pairs) this is 12 minutes. A GPU makes it much faster.
 
 \paragraph{Accuracy of the predicted densities.} On the full DFT grids of the
-605 test structures, the NMAPE of
-the predictions is 0.72\% on average (median 0.58\%); crystals with lanthanides
-or actinides are predicted less accurately, and the worst case, YbPrZn$_2$, has
-10.4\%. Before rescaling, the predicted densities integrate to the nominal
-electron count within 0.13\% (median; largest deviation 1.5\%). Over the \rev{54} descriptors the median
-relative error is 0.66\%. Per structure, the median error over the \rev{42}
-descriptors with $\rho_s\geq0.95$ is \rev{0.50\%} (90th percentile 1.2\%) and follows the
-density error (Spearman \rev{0.46}; Fig.~\ref{fig:si_ml_structure}); it exceeds 5\%
-only for Ba$_3$N, Li, TiH$_2$, Yb$_2$MgIn and YbPrZn$_2$.
-
-\paragraph{The \rev{12} descriptors with $\rho_s<0.95$.} They fall into the four
-groups of Section~4 of the main text. The counts of maxima and minima have
-$\rho_s=0.77$ and 0.57 and median errors of 35\% and 38\%. The number and charge
-of non-nuclear maxima have $\rho_s=\rev{0.73}$ and \rev{0.76} and are zero in both densities
-for \rev{82\%} of the structures. The bounded bond ellipticity\rev{, the valence Laplacian
-concentration} and the negative-Laplacian volume fraction, which use second derivatives, have median
-errors of \rev{11\%, 10\%} and 6\%. The five anisotropy measures, namely the three
-eigenvalues and the fractional anisotropy of the tensor of gradient directions
-and the percolation anisotropy, have $R^2\geq0.987$ between the two densities,
-and the median error of the eigenvalues is at most 0.07\%.
+605 test structures, the \rev{mean} NMAPE of the predictions is 0.72\%\rev{; the} worst
+case, YbPrZn$_2$, has 10.4\%. Before rescaling, the predicted densities integrate
+to the nominal electron count within 0.13\% (median; largest deviation 1.5\%).
 
 \begin{figure}[p]
 \centering
@@ -345,16 +321,6 @@ values span two to six decades.}
 \includegraphics[width=\textwidth,height=0.85\textheight,keepaspectratio]{figures/fig_si_ml_parity_2.pdf}
 \caption{As Fig.~\ref{fig:si_ml_parity_1}, for the remaining \rev{26} descriptors.}
 \label{fig:si_ml_parity_2}
-\end{figure}
-
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=0.65\textwidth]{figures/fig_si_ml_structure.pdf}
-\caption{Median relative error per structure over the \rev{42} descriptors with
-$\rho_s\geq0.95$ against the error of the predicted density (NMAPE), for the 605
-test structures of the density model; red: structures containing lanthanides or
-actinides.}
-\label{fig:si_ml_structure}
 \end{figure}
 
 % ==========================================================================
@@ -390,9 +356,9 @@ the five seeds and early stopping on the validation set, and the test score was
 averaged over the seeds. Table~3 gives the mean and the standard deviation over
 the 40 splits, for all descriptors and, with the parameters of the top-ten
 models, for the ten most important descriptors of each property. The test set of
-the 605 structures gives a lower score than all 40 random test sets for $G$ and
-$C_{44}$ and than 39 of them for $E$, and a higher one than at least 32 of them for
-the band gap and metallicity.}
+the 605 structures gives a lower score than all 40 random test sets for
+$C_{44}$ and than 39 of them for $G$ and $E$, and a higher one than at least 32 of them for
+the band gap, metallicity and the refractive index.}
 
 \paragraph{Comparison of Table~4.} For the comparison of Table~4 of the main text, LightGBM models
 were also trained with the same protocol \rev{on the split of Kumar et~al.
@@ -407,7 +373,7 @@ values, one model with a scalar output per target, with the Adam optimizer
 300 epochs with early stopping on the validation error (patience 150), and the
 checkpoint with the lowest validation error.
 
-\paragraph{Training.} Inputs: the \rev{54} descriptors of pydemi. Ridge and logistic regression: median
+\paragraph{Training.} Inputs: the \rev{34 descriptors left after removing correlated ones (see Correlated descriptors below)}. Ridge and logistic regression: median
 imputation, standardization, penalty from $10^{-3}$ to $10^{3}$ (13 values)
 chosen on the validation set. Random forests: 500 trees, $\frac13$ of the
 features per split for regression and $\sqrt{n}$ for classification, median
@@ -417,97 +383,33 @@ minimum leaf size 5--100 (log), feature fraction 0.3--1, bagging fraction
 0.5--1 and $L_1$, $L_2$ penalties $10^{-8}$--10 (log); objective the squared
 error of the (transformed) target or the log-loss; early stopping after 200
 rounds without improvement on the validation set, at most 10,000 rounds.
-$\log_{10}$ was applied to the refractive index. \rev{Three} of the 34 LightGBM models, those of \rev{$C_{11}$, the transverse sound velocity and the Cahill conductivity} with all descriptors, used more than 9,500 rounds on average, so a larger cap could improve them slightly. SHAP values are the
+$\log_{10}$ was applied to the refractive index. \rev{Three} of the 34 LightGBM models, those of \rev{$C_{11}$, the Clarke conductivity and the formation energy} with all \rev{34} descriptors, used more than 9,500 rounds on average, so a larger cap could improve them slightly. SHAP values are the
 exact tree contributions of LightGBM on the test set, averaged over the seeds.
 
-\paragraph{Ten descriptors per property.} For each property, the \rev{54} descriptors
+\paragraph{Ten descriptors per property.} For each property, the \rev{34} descriptors
 were ranked by their mean absolute SHAP value in the five LightGBM models on the
 \emph{training} set, averaged over the seeds; the ten highest
-(Table~\ref{tab:si_top10}) were the only inputs of a second set of ridge, random
-forest and LightGBM models, trained and tuned exactly as above
-(Table~\ref{tab:si_full}).
+(Fig.~3 of the main text) were the only inputs of a second set of ridge, random
+forest and LightGBM models, trained and tuned exactly as above.
 
 \paragraph{Correlated descriptors.} On the \rev{4,908} training structures, the
 Spearman correlation $\rho_s$ was computed between all pairs of the \rev{54}
 descriptors. Descriptors were clustered by complete linkage on $1-|\rho_s|$ with
-a threshold of 0.10, so that every pair in a cluster has $|\rho_s|\geq0.90$;
-in each of the 11 clusters with more than one member, the descriptor with the
-largest mean SHAP share over the 17 properties (training set) was kept and the
-other \rev{16} were dropped (Table~\ref{tab:si_redundant_groups}). The 17 properties
-were retrained on the remaining \rev{38} descriptors exactly as above. The change in
-test score and its 95\% interval come from a paired bootstrap of the test
-materials (2,000 resamples) on the predictions averaged over the five seeds
-(Table~\ref{tab:si_redundant_scores}).
+a threshold of \rev{0.20}, so that every pair in a cluster has $|\rho_s|\geq\rev{0.80}$;
+in each of the \rev{13} clusters with more than one member, \rev{one descriptor, in general
+the one} with the
+largest mean SHAP share over the 17 properties (training set, models on all 54) was kept and the
+other \rev{20} were dropped (Table~\ref{tab:si_redundant_groups}). \rev{The remaining 34 are
+the inputs of all property models. Against models on all 54 descriptors, trained
+exactly as above, they change the test score by $-0.020$ to $+0.012$; the change and its
+95\% interval come from a paired bootstrap of the test materials (2,000 resamples)
+on the predictions averaged over the five seeds, and the interval excludes zero
+only for $G$ ($+0.012$), $E$ ($+0.005$) and $C_{44}$ ($-0.011$).}
 
 \begin{table}[htbp]
 \centering
-\caption{Test MAE and RMSE of LightGBM on the \rev{54} descriptors for the
-regressions, and accuracy for the classifications\rev{, on the 605 test structures of the split above}, mean over five seeds; the
-MAE is given with its standard deviation over the seeds.}
-\label{tab:si_lgbm}
-\begin{adjustbox}{width=\textwidth}
-\begin{tabular}{llccc}
-\toprule
-Property & Units & MAE & RMSE & Accuracy \\
-\midrule
-\csname @@input\endcsname tables/tab_si_lgbm.tex 
-\bottomrule
-\end{tabular}
-\end{adjustbox}
-\end{table}
-
-\begin{table}[htbp]
-\centering
-\caption{Test $R^2$ (ROC-AUC for the classifications) of every model, with the
-\rev{54} descriptors and with the ten most important descriptors of each property,
-\rev{on the 605 test structures of the split above,} mean over five seeds (ridge: one fit).}
-\label{tab:si_full}
-\begin{adjustbox}{width=\textwidth}
-\begin{tabular}{lcccccc}
-\toprule
- & \multicolumn{3}{c}{\rev{54} descriptors} & \multicolumn{3}{c}{10 descriptors} \\
-\cmidrule(lr){2-4} \cmidrule(lr){5-7}
-Property & Ridge / logistic & Random forest & LightGBM & Ridge / logistic & Random forest & LightGBM \\
-\midrule
-\csname @@input\endcsname tables/tab_si_full.tex 
-\bottomrule
-\end{tabular}
-\end{adjustbox}
-\end{table}
-
-
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=\textwidth]{figures/fig_si_shap_shares.pdf}
-\caption{Share of the mean absolute SHAP value of each property (LightGBM on the
-\rev{54} descriptors, test set, mean over five seeds) carried by the eight descriptors
-that are most important over all properties; grey: the other \rev{46} descriptors.
-Each bar adds up to 100\%; shares of at least 5\% are written in the bars.}
-\label{fig:si_shap_shares}
-\end{figure}
-
-\begin{table}[htbp]
-\centering
-\caption{The ten most important descriptors of each property, by mean absolute
-SHAP value on the training set, in decreasing order, and their share of the
-total (\%).}
-\label{tab:si_top10}
-\scriptsize
-\begin{adjustbox}{max width=\textwidth}
-\begin{tabular}{@{}lr>{\raggedright\arraybackslash}p{0.70\textwidth}@{}}
-\toprule
-Property & Share & Descriptors \\
-\midrule
-\csname @@input\endcsname tables/tab_si_top10.tex 
-\bottomrule
-\end{tabular}
-\end{adjustbox}
-\end{table}
-
-\begin{table}[htbp]
-\centering
-\caption{The \rev{16} descriptors that correlate with another one at
-$|\rho_s|\geq0.90$ (training set), the descriptor kept in their group, their
+\caption{The \rev{20} descriptors that correlate with another one at
+$|\rho_s|\geq\rev{0.80}$ (training set), the descriptor kept in their group, their
 Spearman correlation with it, and the reason. $m_1$, $m_2$: first and second
 moments of the distance of the charge from its nearest nucleus; $t_i$:
 eigenvalues of the tensor of gradient directions $T$; FA: its fractional anisotropy; $\zeta$:
@@ -525,170 +427,93 @@ Dropped & Kept & $\rho_s$ & Reason \\
 \end{adjustbox}
 \end{table}
 
-\begin{table}[htbp]
-\centering
-\caption{Test $R^2$ (ROC-AUC for the classifications) of LightGBM with the \rev{54}
-descriptors and with the \rev{38} left after removing the \rev{16} of
-Table~\ref{tab:si_redundant_groups}, \rev{on the 605 test structures,} mean over five seeds; change and its 95\%
-paired-bootstrap interval. $^\ast$: the interval excludes zero.}
-\label{tab:si_redundant_scores}
-\begin{adjustbox}{max width=\textwidth}
-\begin{tabular}{lcccc}
-\toprule
-Property & \rev{54} descriptors & \rev{38} descriptors & Change & 95\% interval \\
-\midrule
-\csname @@input\endcsname tables/tab_si_redundant_scores.tex 
-\bottomrule
-\end{tabular}
-\end{adjustbox}
-\end{table}
-
 % ==========================================================================
 \section{Properties from predicted densities}
 \label{si:mlprops}
 
 \rev{The test structures of the property models of Section~5 of the main text are
 the 605 test structures of the density model (Section~S3), so neither model had
-seen them. The LightGBM models trained with this split (54 descriptors, five
+seen them. The LightGBM models trained with this split (\rev{the 34 descriptors of the main text}, five
 seeds) were applied to the descriptors of their DFT and of their predicted
-densities.} Table~\ref{tab:si_mlprops} gives the scores of both
-routes on the 605 structures (Fig.~5 of the main text), \rev{the mean over the
-five seeds of the score of each seed. The agreement is computed from the predictions averaged
-over the five seeds.}
+densities.} \rev{The scores of both routes on the 605 structures (Fig.~5 of the
+main text) are the mean over the five seeds of the score of each seed; the
+agreement between the routes is computed from the predictions averaged over the
+five seeds.}
 
-The last column gives, for each property, the share of the mean absolute SHAP
+\rev{For each property we computed} the share of the mean absolute SHAP
 value of the model (DFT descriptors, mean over the five seeds) that falls on the
-\rev{12} descriptors with $\rho_s<0.95$ (Section~S2). Over the \rev{15} regression
+\rev{9 of the 34} descriptors with $\rho_s<0.95$ (Section~S2). Over the \rev{15} regression
 properties, the loss of $R^2$ from the DFT to the ML descriptors increases \rev{with
-this share (Spearman rank correlation 0.59)}. The same \rev{12} descriptors account
-for \rev{43 to 63\%} of the difference between the two predictions, measured as the
+this share (Spearman rank correlation 0.55)}. The same \rev{9} descriptors account
+for \rev{46 to 65\%} of the difference between the two predictions, measured as the
 mean absolute change of each descriptor's SHAP value between the two routes;
 the bounded bond ellipticity contributes most for \rev{10} of the 15 regression
-properties, \rev{the number of density minima for $G$, $E$ and $C_{11}$, and the
-negative-Laplacian volume fraction for $C_{44}$ and the cohesive energy}.
+properties, \rev{the number of density minima for $G$, $E$, $C_{11}$ and $C_{44}$, and the
+negative-Laplacian volume fraction for the cohesive energy}.
 
-\begin{table}[!tbp]
-\centering
-\caption{Property predictions from the descriptors of DFT and of predicted
-(ML) densities for the 605 test structures of the density model, with \rev{the property
-models trained with the split of Section~S3}. $n$: structures with the property. Agreement:
-$R^2$ between the two predictions, or the share of structures placed in the same
-class. Reliance: share (\%) of the SHAP importance on the \rev{12} descriptors with
-$\rho_s<0.95$.}
-\label{tab:si_mlprops}
-\begin{adjustbox}{width=\textwidth}
-\begin{tabular}{lcccccccc}
-\toprule
- & & \multicolumn{2}{c}{$R^2$ / ROC-AUC} & \multicolumn{2}{c}{MAE} & & \\
-\cmidrule(lr){3-4} \cmidrule(lr){5-6}
-Property & $n$ & DFT desc. & ML desc. & DFT desc. & ML desc. & Agreement $R^2$ / same class (\%) & Reliance (\%) \\
-\midrule
-\csname @@input\endcsname tables/tab_si_mlprops.tex 
-\bottomrule
-\end{tabular}
-\end{adjustbox}
-\end{table}
 
 % ==========================================================================
-\section{Automated tests}
+\section{\rev{Validation tests}}
 \label{si:tests}
 
-\rev{pydemi has 346} automated tests (Table~\ref{tab:si_tests}). They run on
-Linux, macOS and Windows each time the code changes, and on our computer all of
-them pass in 4 minutes. This section describes the tests that check the
-descriptors themselves.
+\rev{pydemi is validated by the tests of Table~\ref{tab:si_tests}. Most of them
+use model densities whose exact descriptor values are known: atoms built from
+Gaussian functions, which are smooth, and from Slater 1s functions, which have the
+sharp peak at the nucleus of a real atom. Most test cells are triclinic, so that
+cells with non-orthogonal axes are covered.}
 
 \begin{table}[!htbp]
 \centering
-\caption{The \rev{346} tests of pydemi by group.}
+\caption{\rev{The validation tests of pydemi. A check that is run on several
+inputs, such as both cell shapes or both partitions, is counted once.}}
 \label{tab:si_tests}
 \small
-\begin{adjustbox}{max width=\textwidth}
-\begin{tabular}{@{}lr>{\raggedright\arraybackslash}p{7.2cm}l@{}}
+\begin{tabular}{@{}lc>{\raggedright\arraybackslash\leavevmode\color{blue}}p{9.5cm}@{}}
 \toprule
-Group & Tests & What is checked & Tolerance \\
+\rev{Test type} & \rev{No.\ of tests} & How it is done \\
 \midrule
-Invariance & \rev{163} & every descriptor under supercell, translation and rotation & $10^{-6}$ rel. \\
-Derivatives & 16 & spectral and finite-difference gradient, Laplacian and Hessian against analytic values & $10^{-10}$--$5\times10^{-3}$ \\
-Geometry and partitions & \rev{16} & nearest atoms against brute force; charge conservation of the partitions & $10^{-12}$--$10^{-5}$ \\
-Closed forms & 40 & descriptors of model densities against their exact values & $10^{-10}$--5\% \\
-Input and batch runs & 24 & every \texttt{CHGCAR} layout VASP writes; batch runs with failing files & $10^{-10}$ \\
-Density model & 13 & agreement with the original ChargE3Net code; rotation and permutation invariance & $10^{-5}$ of $\rho_{\max}$ \\
-Property models & \rev{10} & stored test-set predictions reproduced & $10^{-9}$ rel. \\
-Graphical interface & 64 & every figure reproduces its descriptor & $10^{-12}$--$10^{-6}$ \\
-\midrule
-Total & \rev{346} & & \\
+\rev{Invariance} & \rev{3} & all 54 descriptors of a model crystal are computed again for its $2\times2\times2$ supercell, a translated copy and a rotated copy, and compared with those of the original cell \\
+\rev{Derivatives} & \rev{8} & gradient, Laplacian and Hessian of model densities compared with their analytic values \\
+\rev{Geometry and partitions} & \rev{13} & nearest atoms and atomic regions compared with a brute-force search; the charges of the atomic partitions summed and compared with the total charge \\
+\rev{Model densities} & \rev{35} & descriptors of model densities compared with their exact values \\
+\rev{Reading files} & \rev{20} & the same density read from every \texttt{CHGCAR} layout VASP writes and compared; batch runs with unreadable files \\
+\rev{Density model} & \rev{13} & predicted density compared with the original ChargE3Net code, and with the same structure rotated or with its atoms reordered \\
+\rev{Property models} & \rev{10} & predictions compared with those stored when the models were trained \\
+\rev{Graphical interface} & \rev{48} & each figure compared with the descriptor it illustrates \\
 \bottomrule
 \end{tabular}
-\end{adjustbox}
 \end{table}
 
-\paragraph{Tolerances.} A relative tolerance $\epsilon$ means
-$|a-b|\le\epsilon\,\max(|a|,|b|)+10^{-12}$; for a field on the grid, the largest
-difference is compared with the largest value. $\epsilon$ is $10^{-9}$ to
-$10^{-12}$ where only round-off can make two results differ, $10^{-6}$ for the
-invariance tests, whose cells are summed in a different order and transformed on
-grids of different size, and $10^{-4}$ to a few per cent where a closed form for a
-continuous density is compared with its value on a grid; these tests also check
-that the error decreases when the grid is refined.
+\rev{\paragraph{Invariance.} The model crystal is Fe$_2$O in a triclinic cell. It
+is processed as it is, as its $2\times2\times2$ supercell, with its origin moved by
+$(3,7,11)$ grid points, and rotated by 37$^\circ$. Each of the 54 descriptors
+agrees with its value for the original cell to one part in a million; the
+remaining difference comes from summing the same numbers in a different order.
+The supercell also has exactly 8 times the atoms, volume and charge of the
+original cell.}
 
-\paragraph{Reference densities.} Most library tests use densities whose exact
-values are known: superpositions of normalized Gaussians,
-$\rho(r)=N(\alpha/\pi)^{3/2}e^{-\alpha r^2}$, and of 1s Slater functions,
-$\rho(r)=N\zeta^3\pi^{-1}e^{-2\zeta r}$, summed over periodic images and
-evaluated on the grid together with their analytic gradient and Hessian
-(\texttt{pydemi.validate.analytic}). The Gaussians are smooth and band-limited
-on fine grids; the Slater functions have the nuclear cusp of a real density.
-Most test cells are triclinic, so that terms that vanish for orthogonal axes are
-exercised.
+\rev{\paragraph{Derivatives.} For Gaussian atoms the gradient, Laplacian and
+Hessian agree with their analytic values to $10^{-10}$, in an orthorhombic and in a
+triclinic cell, so descriptors built from derivatives carry no error from the
+derivative step itself.}
 
-\paragraph{Invariance (\rev{163}).} A Fe$_2$O crystal in a triclinic cell
-(three Gaussians on a $20\times21\times22$ grid) is processed as it is, as its
-$2\times2\times2$ supercell, with its origin translated by $(3,7,11)$ voxels and
-rotated by 37$^\circ$ about $(1,2,0.5)$. Each of the \rev{54} descriptors must agree
-under each transformation to $10^{-6}$ (\rev{162} tests), and one more test checks
-that the supercell has 8 times the atoms, volume and charge and that the
-rotation preserves the metric. The tests are generated from the list of
-descriptors, so a descriptor added later is tested too.
+\rev{\paragraph{Geometry and partitions.} The nearest atom of every grid point
+agrees with a brute-force search over the neighbouring cells to $10^{-12}$\,\AA{}.
+With both the nearest-atom and the Becke partition, the atomic charges add up to
+the total charge of the cell to round-off.}
 
-\paragraph{Derivatives (16).} The spectral gradient, Laplacian and
-Hessian of a Gaussian superposition are exact to $10^{-10}$ in an orthorhombic
-and a triclinic cell, and finite differences of order 2, 4 and 6 converge at
-their nominal order. A Laplacian built from the diagonal of the metric alone is
-exact for the orthorhombic cell but more than 5\% wrong for the triclinic one,
-which is why the full metric is used. For the Slater density, with its cusp at
-the nucleus, finite differences converge away from the nuclei, whereas the FFT
-Laplacian rings across the cell and does not converge.
+\rev{\paragraph{Model densities.} For a single Slater atom the integrated charge is
+1, the mean distance of the electrons from the nucleus, $m_1$, is within 0.05\% of
+its exact value and $m_2$ within 0.15\%. A density with one maximum and one minimum
+per cell gives exactly one of each. A simple-cubic lattice of Gaussian atoms
+percolates exactly at the bond-midpoint density, equally along all three axes. A
+uniform density gives zero Shannon entropy and a disequilibrium of 1, and a layered
+density a fractional anisotropy of 1. The within-element and between-element
+variances add up to the total variance.}
 
-\paragraph{Geometry and partitions (\rev{16}).} Nearest-atom distances
-agree with a brute-force search over $\pm5$ periodic images to
-$10^{-12}$\,\AA{}, also in an extremely sheared cell in which a fixed
-$3\times3\times3$ supercell misses the nearest image by more than 0.01\,\AA{}.
-\rev{Both} partitions conserve the charge to $10^{-12}$.
-
-\paragraph{Closed forms (40).} For a single Slater density
-($\zeta=3$\,\AA$^{-1}$) the charge integrates to 1, $m_1=3/(2\zeta)$ holds to
-$5\times10^{-4}$ and $m_2=3/\zeta^2$ to $1.5\times10^{-3}$, and the non-radial
-gradient share is below $5\times10^{-5}$. Over the whole cell, the share of
-$|\nabla^2\rho|$ where $\nabla^2\rho<0$ is $\tfrac12$ to $10^{-10}$. The
-function $\cos2\pi x+\cos2\pi y+\cos2\pi z$ with a small periodic tilt has
-exactly one maximum, one minimum and $3+3$ saddles per cell. A simple-cubic
-lattice of Gaussians percolates exactly at the bond-midpoint density along all
-three axes, with zero anisotropy. A uniform density gives zero Shannon entropy
-and unit disequilibrium, and a layered density a fractional anisotropy of 1. The
-Hartree potential of a Gaussian matches its closed form to $2\times10^{-3}$, the
-within- and between-element variances add up to the total variance to
-$10^{-12}$, and the bounded ellipticity equals the value from the exact Hessian
-of an anisotropic Gaussian to $10^{-3}$.
-
-\paragraph{Other tests.} The remaining tests check that the reader
-gives the same density from every \texttt{CHGCAR} layout VASP writes, including
-spin-polarized, non-collinear and VASP~4 files; that the density model
-reproduces the prediction of the original ChargE3Net code to $10^{-5}$ of the
-maximum density and is invariant to rotating the cell and permuting the atoms;
-that the property models reproduce their stored test-set predictions to
-$10^{-9}$; and that every figure of the graphical interface reproduces the value
-of its descriptor.
+\rev{\paragraph{Other tests.} The predicted density matches the original ChargE3Net
+code to $10^{-5}$ of the maximum density. The property models and the graphical
+interface reproduce their stored or computed values to round-off.}
 
 % ==========================================================================
 \section{Dataset and cost of the run}
@@ -701,29 +526,23 @@ carbides, 80 hydrides, 653 pnictides, 548 chalcogenides, 607 oxides and 536
 halides. The cells contain 1--152 atoms (median 6) on grids of
 $1.8\times10^5$ to $1.7\times10^6$ points (5th--95th percentile).
 
-\paragraph{DFT calculations.} The structures were taken from the Materials
-Project and relaxed with VASP, the PBE functional and PAW potentials, a
-plane-wave cutoff of 500\,eV and a $k$-point spacing of 0.1\,\AA$^{-1}$: ionic
-positions, cell shape and volume were optimized with the conjugate-gradient
-algorithm until the residual forces were below $10^{-3}$\,eV\,\AA$^{-1}$, with
-Gaussian smearing and an energy criterion of $10^{-5}$\,eV for the electronic
-self-consistency. The density was then recomputed on the relaxed structure with
-the tetrahedron method with Bl\"ochl corrections, which makes it independent of
-a smearing width (Kumar et~al.). Each run folder holds the \texttt{CHGCAR} of
-this last calculation; 4,901 also hold its \texttt{OUTCAR}, which records a
-spin-polarized single-point calculation with one PAW dataset per element and an
-energy criterion of $10^{-6}$\,eV. In 221 of these 4,901 runs (4.5\%, 133 of them
-intermetallics) the self-consistency loop stopped at its limit of 200
-iterations before reaching the energy criterion; these densities are kept. The
-1,158 runs without an \texttt{OUTCAR} are assumed to follow the same protocol.
+\paragraph{DFT calculations.} \rev{The DFT settings are given in Section~2 of
+the main text, and the relaxations are described by Kumar et~al.} Each run
+folder holds the \texttt{CHGCAR} of the final calculation; 4,901 also hold its
+\texttt{OUTCAR}, which records a spin-polarized single-point calculation with one
+PAW dataset per element, the same for every structure of the element, and an
+energy criterion of $10^{-6}$\,eV. \rev{The name and valence charge of the dataset
+of every calculation are available from the corresponding author on request.} In
+221 of these 4,901 runs (4.5\%, 133 of them intermetallics) the self-consistency
+loop stopped at its limit of 200 iterations before reaching the energy criterion;
+these densities are kept. The 1,158 runs without an \texttt{OUTCAR} are assumed
+to follow the same protocol.
 
-\paragraph{Cost.} The descriptors of all structures were computed in one
-batch run without a failure, on our computer (two Intel Xeon Gold 6338N processors) with 16
-worker processes; the run took 37 minutes. The time per structure has a median of
-3.3\,s and a 95th percentile of 15\,s; added up over the structures, the run
-took 8.4 CPU-hours. The time follows the number of grid points (Spearman
-correlation 0.96) more closely than the number of atoms (0.77). The table
-below gives the time and peak memory on one core for three files of different size.
+\paragraph{Cost.} \rev{In the batch run of Section~6 of the main text, the
+time per structure has a 95th percentile of 15\,s, and the run took 8.4 CPU-hours
+in all.} The time follows the number of grid points (Spearman correlation 0.96)
+more closely than the number of atoms (0.77). The table below gives the time and
+peak memory on one core for three files of different size.
 
 \begin{center}
 \small
@@ -738,13 +557,5 @@ SnBi$_2$Te$_4$, 350\,MB & $216^3$ & 54\,s & \rev{2.8}\,GB \\
 \end{tabular}
 \end{center}
 
-Predicting a density with ChargE3Net takes about 0.35\,ms per pair of an atom
-and a grid point within the 4\,\AA{} cutoff on one CPU core; for the $40^3$ grid
-of BeCo (2 million pairs) this is 12 minutes. A GPU makes it much faster.
-
-\paragraph{PAW datasets.} The \texttt{OUTCAR} files of the 4,901 runs
-that have one name one PAW dataset per element, the same for every structure of
-the element. \rev{The name and valence charge of the dataset of every
-calculation are available from the corresponding author on request.}
 
 \end{document}
