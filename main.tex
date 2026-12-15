@@ -154,23 +154,13 @@ processed again with other settings gets new fields and never stale ones.
 Several descriptors need the gradient and the Laplacian of the density, and
 two need the Hartree potential of the electrons. The density is stored on a grid
 that runs along the three cell vectors, so pydemi first takes derivatives along
-these grid directions, with respect to the fractional coordinates $u_a$, and
-then converts them to Cartesian ones. When the cell vectors are not at right
-angles, as in hexagonal, monoclinic and triclinic cells, a step along one grid
-direction is partly a step along another, and the Laplacian then also contains
-mixed derivatives between pairs of grid directions:
-\begin{linenomath*}
-\[
-\nabla^2 f=\sum_{a,b}G_{ab}\,\frac{\partial^2 f}{\partial u_a\,\partial u_b},
-\]
-\end{linenomath*}
-where $G=BB^{\mathsf T}$ and the rows of $B$ are the reciprocal lattice vectors.
-The mixed terms ($a\neq b$) are zero only when the cell vectors are at right
-angles. They are needed: for kyanite (Al$_2$SiO$_5$, triclinic) in our dataset,
-leaving them out changes the Laplacian by up to 15\% of its largest value and
-the negative-Laplacian volume fraction from 0.060 to 0.072. With them, pydemi
-reproduces the exact Laplacian of a test density with a known analytic form to
-round-off. By default the derivatives are computed from the Fourier transform of
+these grid directions, with respect to the fractional coordinates, and
+then converts them to Cartesian ones \rev{with the reciprocal lattice vectors.
+When the cell vectors are not at right angles, as in hexagonal, monoclinic and
+triclinic cells, a step along one grid direction is partly a step along another,
+so the Laplacian also contains mixed derivatives between pairs of grid
+directions; pydemi includes them, and reproduces the exact Laplacian of a test
+density with a known analytic form to round-off.} By default the derivatives are computed from the Fourier transform of
 the density. VASP writes the density as a finite sum of plane waves, and the
 derivative of each plane wave is known exactly, so this method has no error from
 the grid spacing beyond computer round-off. Finite differences, which estimate
@@ -232,8 +222,8 @@ PAW potentials~\cite{blochl1994,kresse1999}, with a plane-wave cutoff of
 tetrahedron method\rev{~\cite{blochl1994tetra}}. The set contains elemental solids, intermetallic compounds
 and compounds of metals with non-metals (borides, carbides, hydrides,
 pnictides, chalcogenides, oxides and halides), so metallic, covalent and ionic
-bonding are all represented. Section~S1 of the Supporting Information gives the
-DFT settings in full and the number of structures in each class.
+bonding are all represented. Section~S1 of the Supporting Information gives \rev{the number of structures in
+each class}.
 
 % ==========================================================================
 \section{Results and Discussions}
@@ -241,7 +231,18 @@ DFT settings in full and the number of structures in each class.
 
 \subsection{The Descriptors}
 %Below, $k$ runs over the grid points and $r_k$ is the distance from grid point $k$ to its nearest nucleus.
-\textcolor{red}{Pydemi computes \rev{54} descriptors in three groups, designed to capture complementary aspects of the electronic charge density. \rev{Twenty of them correlate strongly with another descriptor ($|\rho_s|\geq0.80$ on the training set) and add little information; of each such group, the descriptor most important for the property models is kept. Tables~\ref{tab:families} and~\ref{tab:families2} list the 34 that remain, which are used in the rest of this work, and Section~S2 of the Supporting Information gives the definitions of all 54.} The bonding descriptors characterize how charge is distributed relative to the atomic positions and in the regions connecting neighboring atoms. They therefore provide information about charge localization, interatomic charge accumulation, density anisotropy, and weak-interaction regions. The structural descriptors, in contrast, characterize properties of the density over the entire periodic cell, including its spatial connectivity, critical-point distribution, directional anisotropy and degree of spatial localization. Finally, the site-heterogeneity descriptors quantify how the local charge environments vary among atoms in a crystal. This distinction is important because two materials may have similar average charge distributions but differ substantially in the variation of their local atomic environments. By retaining these three levels of information, Pydemi combines local bonding characteristics, collective features of the periodic density, and site-to-site variations within a common representation.}
+\rev{pydemi computes 54 descriptors in three groups. Twenty of them correlate
+strongly with another descriptor ($|\rho_s|\geq0.80$ on the training set) and
+add little information; of each such group one descriptor is kept, usually the
+one most important for the property models (Section~S5.3 of the Supporting
+Information). Tables~\ref{tab:families} and~\ref{tab:families2} list the 34 that
+remain, which are used in the rest of this work, and Section~S2 of the
+Supporting Information defines all 54. The bonding descriptors describe the
+charge around the atoms and in the bonds, the structural descriptors the
+density of the whole cell, and the site-heterogeneity descriptors how much the
+atoms of one crystal differ. The last group matters because two materials can
+have similar average densities and still differ in how the surroundings of
+their atoms vary.}
 
 \begin{table}[!tp]
 \centering
@@ -317,48 +318,42 @@ No. & Name & Name in pydemi & Definition\\
 \end{adjustbox}
 \end{table}
 
-The bonding descriptors ask how the charge is arranged around the atoms and in
-the bonds. The radial moments $m_n=\sum_k\rho_k r_k^n/\sum_k\rho_k$ and the \rev{region}
-fractions describe how far the charge sits from its nearest nucleus; a large
-interstitial fraction points to delocalized charge between the atoms. The
-non-radial gradient share $\zeta$ is zero for spherical, non-overlapping atoms
-and grows as the charge around the atoms becomes less spherical, for example
-when it is drawn into bonds.
-The Laplacian descriptors locate where charge is concentrated
-($\nabla^2\rho<0$). One of them compares the regions where charge is
-concentrated with those where it is depleted ($\nabla^2\rho>0$). It is the
-fraction of the total $|\nabla^2\rho|$ that comes from points with
-$\nabla^2\rho<0$, and only points outside the atomic cores are counted.
-Because the cell is periodic, the two kinds of region cancel exactly over the
-whole cell, so without this restriction the fraction would be $\tfrac12$ for
-every crystal. The bounded bond ellipticity describes the shape of the charge across
-a bond, from 0 when it is round (cylindrical) to close to 1 when it is
-flattened, and unlike the usual ellipticity\rev{~\cite{bader1983}} it cannot become infinite.
-\rev{With $\lambda_1\le\lambda_2<0$ the two negative curvatures of the density, the usual
-ellipticity $\varepsilon=\lambda_1/\lambda_2-1$ diverges where $\lambda_2$ approaches zero;
-the bounded form $1-\lambda_2/\lambda_1=\varepsilon/(1+\varepsilon)$ is a one-to-one function
-of $\varepsilon$ at each point and differs from it only by compressing large values. It is
-averaged over the bond region rather than taken at the bond critical points, so it measures
-the anisotropy of the density across the bond region as a whole, not the ellipticity of
-individual bonds.} The
-non-covalent interaction (NCI) descriptors pick out the low-density,
-low-gradient regions of weak interactions~\cite{johnson2010}. The structural
-descriptors treat the density of the whole cell. The percolation level along
-each cell vector is the highest density at which the region of higher density
-still forms an unbroken path through the crystal in that direction; it is high
-for metals and close to zero for ionic solids. The other structural
-descriptors count the maxima and minima of the density\rev{, give the charge
-around its non-nuclear maxima} and
-measure its lowest value, its directionality and its information content. The
-site heterogeneity descriptors measure how much the atoms of one crystal
-differ. Each atom is given $m_1$, $f_{bond}$ and $\zeta$ from its own atomic
-region, and their spread, range, maximum and minimum over the atoms are
-reported. The variance over the
-atoms is also split into two parts that add up to the total. The
-within-element part comes from differences between atoms of the same element,
-\textcolor{red}{such as the Al atoms of kyanite (Al$_2$SiO$_5$), which sit in four different
-surroundings. The between-element part comes from differences between the
-    average Al, Si and O atoms.}
+\rev{The mean squared distance of the charge from its nearest nucleus, the variance
+of this distance and the fractions of the charge in the bond and interstitial
+regions describe how far the charge spreads from the atoms; a large interstitial
+fraction points to delocalized charge. The non-radial gradient share $\zeta$ is
+zero for spherical, non-overlapping atoms and grows when charge is drawn into
+bonds. The three Laplacian descriptors locate where charge is concentrated
+($\nabla^2\rho<0$). The valence Laplacian concentration counts only points
+outside the atomic cores: over a periodic cell the regions of concentration and
+depletion cancel exactly, so over the whole cell this share would be $\tfrac12$
+for every crystal. The bond ellipticity describes the shape of the charge across
+the bonds, from 0 when it is cylindrical to 1 when it is flat. We use the bounded
+form $1-\lambda_2/\lambda_1$, with $\lambda_1\le\lambda_2<0$ the two negative
+curvatures of the density, which unlike the usual ellipticity
+$\lambda_1/\lambda_2-1$~\cite{bader1983} cannot become infinite, and average it
+over the bond region. The non-covalent interaction (NCI) descriptors pick out the
+low-density, low-gradient regions of weak interactions~\cite{johnson2010}. Two
+descriptors use the electronic Hartree potential: its spread over the atoms and
+its lowest value in the interstitial region. The last two give the mean and the
+spread of the density at the bond midpoints.}
+
+\rev{The percolation level along a cell vector is the highest density at which the
+region of higher density still forms an unbroken path through the crystal in
+that direction; it is high for metals and close to zero for ionic solids. The
+percolation anisotropy compares the levels along the three vectors. The other
+structural descriptors count the maxima and minima of the density, give the
+charge around its maxima away from the nuclei, and measure its lowest value, its
+mean value in the interstitial region, its directionality (the eigenvalues of
+the tensor of gradient directions) and how evenly it is spread over the cell
+(the Shannon entropy).}
+
+\rev{For the site-heterogeneity descriptors, each atom is given the mean distance
+of its charge from the nucleus ($m_1$), its bond-region fraction ($f_{bond}$) and
+its $\zeta$, computed in its own atomic region, and the spread, range, maximum or
+minimum of these values over the atoms is reported. The within-element variance
+of $\zeta$ is the part of its variance that comes from atoms of the same element
+in different surroundings.}
 
 A descriptor must stay the same when the crystal is described
 differently. The same material can be written down in many ways, and a
