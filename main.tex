@@ -43,7 +43,7 @@
 \end{tocentry}
 
 \begin{abstract}
-\rev{The electronic charge density from a density-functional theory (DFT) calculation contains the bonding information of a material, yet it is rarely used directly as input to machine-learning models of material properties. Learned density representations predict properties accurately but are difficult to interpret, whereas interpretable density analysis treats one structure at a time. We present pydemi, an open-source Python package that turns a VASP \texttt{CHGCAR} file into interpretable descriptors of bonding, structure, and site heterogeneity. Each descriptor is documented with its formula, units and range, and is invariant to supercells, rotations and origin shifts by whole grid steps. The package can also predict the density from the crystal structure alone with an included ChargE3Net model. It processed 6,059 inorganic crystals without a single failure, in a few seconds per structure. Gradient-boosted models trained on 34 descriptors predict 17 elastic, thermal, energetic, electronic and optical properties, with a mean test $R^2$ between 0.84 and 0.96 for the 15 regression properties and a ROC-AUC of 0.99 for metal/non-metal and 0.73 for direct/indirect band-gap classification, over five random splits. SHAP analysis of the property models identifies which descriptors drive each prediction, and the ten most important per property perform almost as well as all 34. For structures that neither model has seen, properties predicted from these predicted densities are nearly as accurate as those from DFT densities, so the self-consistent DFT calculation of the density is not needed. pydemi can be used from Python, from the command line or through a graphical interface.}
+The electronic charge density from a density-functional theory (DFT) calculation contains the bonding information of a material, yet it is rarely used directly as input to machine-learning models of material properties. Learned density representations predict properties accurately but are difficult to interpret, whereas interpretable density analysis treats one structure at a time. We present pydemi, an open-source Python package that turns a VASP \texttt{CHGCAR} file into interpretable descriptors of bonding, structure, and site heterogeneity. Each descriptor is documented with its formula, units and range, and is invariant to supercells, rotations and origin shifts by whole grid steps. The package can also predict the density from the crystal structure alone with an included ChargE3Net model. It processed 6,059 inorganic crystals without a single failure, in a few seconds per structure. Gradient-boosted models trained on 34 descriptors predict 17 elastic, thermal, energetic, electronic and optical properties, with a mean test $R^2$ between 0.84 and 0.96 for the 15 regression properties and a ROC-AUC of 0.99 for metal/non-metal and 0.73 for direct/indirect band-gap classification, over five random splits. SHAP analysis of the property models identifies which descriptors drive each prediction, and the ten most important per property perform almost as well as all 34. For structures that neither model has seen, properties predicted from these predicted densities are nearly as accurate as those from DFT densities, so the self-consistent DFT calculation of the density is not needed. pydemi can be used from Python, from the command line or through a graphical interface.
 \end{abstract}
 
 \section{Introduction}
@@ -124,16 +124,13 @@ Pydemi needs one file, the VASP \texttt{CHGCAR} (or \texttt{CHG}), plain or
 compressed. The structure is read from its header and the total density from
 the first data block, which is divided by the cell volume to give $\rho$ in
 e\,\AA$^{-3}$. Spin-polarized and non-collinear files are accepted, and their
-magnetization blocks are ignored. No other VASP file (\texttt{POTCAR},
-\texttt{OUTCAR}, \texttt{AECCAR}, \texttt{ELFCAR}, \texttt{LOCPOT}) is needed,
-and the \rev{covalent radii used for the core, bond and interstitial regions} are tabulated in the
-package. Because every VASP run writes a \texttt{CHGCAR}, pydemi can be applied to
+magnetization blocks are ignored. No other VASP file is needed.
+Because every VASP run writes a \texttt{CHGCAR}, pydemi can be applied to
 existing calculations without running VASP again, and every descriptor can be
-computed for every structure of a dataset. The density can also come from a crystal structure through the
-included ChargE3Net model (Section~\ref{sec:ml}). Both routes give the same
-density object (Fig.~\ref{fig:architecture}), an instance of the
-\texttt{VolumetricData} class of the package, which holds the structure, the density grid and a note of where the density came from; this note
-is written into the metadata of every output row.
+computed for every structure of a dataset. The density can also be predicted
+from a crystal structure by the included ChargE3Net model
+(Section~\ref{sec:ml}). Both routes give the same density grid
+(Fig.~\ref{fig:architecture}), so everything below applies to either.
 
 \begin{figure}[!tp]
 \centering
@@ -143,87 +140,86 @@ is written into the metadata of every output row.
 \end{figure}
 
 From the density grid, pydemi first computes the fields and the geometry that
-the descriptors need, and it computes each of them only once per structure. A
-derived quantity, such as the gradient, the Hartree potential or the map from
-each grid point to its nearest atom, is stored on the density object
-the first time a descriptor asks for it, and every later descriptor that
-needs it reuses the stored copy. The settings it was computed with (for example
-the derivative method or the \rev{region radii}) are stored with it, so a structure
-processed again with other settings gets new fields and never stale ones.
+the descriptors need, each only once per structure. A derived quantity, such as
+the gradient, the Hartree potential or the nearest atom of each grid point, is
+stored the first time a descriptor needs it and reused by every later
+descriptor. It is stored together with the settings it was computed with, such
+as the derivative method or the region radii; if these settings change, it is
+computed again.
 
-Several descriptors need the gradient and the Laplacian of the density, and
-two need the Hartree potential of the electrons. The density is stored on a grid
-that runs along the three cell vectors, so pydemi first takes derivatives along
-these grid directions, with respect to the fractional coordinates, and
-then converts them to Cartesian ones \rev{with the reciprocal lattice vectors.
-When the cell vectors are not at right angles, as in hexagonal, monoclinic and
-triclinic cells, a step along one grid direction is partly a step along another,
-so the Laplacian also contains mixed derivatives between pairs of grid
-directions; pydemi includes them, and reproduces the exact Laplacian of a test
-density with a known analytic form to round-off.} By default the derivatives are computed from the Fourier transform of
-the density. VASP writes the density as a finite sum of plane waves, and the
-derivative of each plane wave is known exactly, so this method has no error from
-the grid spacing beyond computer round-off. Finite differences, which estimate
-derivatives from neighbouring grid points, are available as an alternative. The Hartree potential is obtained
-from the same Fourier transform by solving Poisson's equation. For a periodic
-crystal its average value is not defined, so pydemi measures the potential from
-its average over the cell.
+Several descriptors need the gradient and the Laplacian of the density, and two
+need the Hartree potential of the electrons. The density is stored on a grid
+that runs along the three cell vectors, so pydemi takes derivatives along these
+grid directions and converts them to Cartesian ones with the reciprocal lattice
+vectors. When the cell vectors are not at right angles, as in hexagonal,
+monoclinic and triclinic cells, the Laplacian also contains mixed derivatives
+between pairs of grid directions. Pydemi includes them, and for a model density
+whose Laplacian is known exactly it reproduces that Laplacian to round-off in a
+triclinic cell (Section~S3 of the Supporting Information). By default the
+derivatives are computed from the Fourier transform of the density. VASP writes
+the density as a finite sum of plane waves, whose derivatives are known
+exactly, so this method has no error from the grid spacing. Finite differences
+are available as an alternative. The Hartree potential is obtained from the
+same Fourier transform by solving Poisson's equation. In a periodic crystal it
+is defined only up to a constant, and pydemi sets its average over the cell to
+zero.
 
-Many descriptors need to know, for every grid point, which nucleus is
-nearest, how far away it is and in which direction. Pydemi finds these with a
-$k$-d tree, a standard data structure that finds the nearest of many points
-quickly, built over the atoms and their periodic images. In strongly sheared
-cells the nearest image can lie beyond the usual $3\times3\times3$ block of
-cells, so the search is widened until it is guaranteed to contain it. Some grid
-points lie at exactly the same distance from two or more nuclei, which is common
-when atoms sit on grid points, as in rock-salt MgO. Such a point has to be given
-to one of these nuclei. A simple choice, the nucleus listed first in the file,
-would make the result depend on how the file is written: the same crystal with
-its atoms listed in another order, or written as a supercell, could give the
-point to a different nucleus, and the descriptors would change slightly although
-the material is the same. Pydemi instead chooses the nucleus from its position
-relative to the point, which depends only on where the atoms are, so a cell, its
+Many descriptors need to know, for every grid point, which nucleus is nearest,
+how far away it is and in which direction. Pydemi finds these with a $k$-d
+tree, a standard data structure for nearest-neighbour searches, built over the
+atoms and their periodic images. A grid point at the same distance from two or
+more nuclei is given to the nucleus whose displacement from the point, in
+fractional coordinates, comes last in lexicographic order. This rule depends
+only on where the atoms are, not on their order in the file, so a cell, its
 supercell and a translated or rotated copy give the same descriptors
-(Section~\ref{sec:descriptors}). \rev{The covalent radii $R_i$~\cite{cordero2008}
-also divide the cell into three regions. Around every nucleus $i$ lie a core
-sphere of radius $aR_i$ and an outer sphere of radius $bR_i$. A grid point
-belongs to the core if it lies inside any core sphere, to the bond region if
-it lies inside an outer sphere but in no core sphere, and to the interstitial
-region if it lies outside every outer sphere. The factors $a=0.79$ and $b=1.14$
-are the 1st and 99th percentiles of $d/(R_A+R_B)$, the distance of an atom to
-its nearest neighbour divided by the sum of their covalent radii, over all
-atoms of our dataset. The core spheres of two bonded atoms therefore almost
-never overlap, and almost no bond passes through the interstitial region. The
-regions scale with the size of the atoms and need no fixed length;
-\texttt{pydemi sweep} shows how the descriptors change with $a$ and $b$
-(Section~\ref{sec:software}).} The site descriptors, which are computed for each atom, need the cell to be
-divided into atomic regions. \rev{For the bond-region charge of each atom, the
-spheres decide: a point of the bond region belongs to the atom with the
-smallest $r/R_i$, so that the bond regions of the atoms add up to that of the
-cell. For $m_1$ and $\zeta$, a}ll results in this work use the default, which
-gives each grid point to its nearest nucleus. \rev{The} fuzzy cells of
-Becke~\cite{becke1988}, which share the points between neighbouring atoms
-smoothly, are offered as \rev{an alternative; the 12 site descriptors of $m_1$
-and $\zeta$ are then computed on these cells}.
+(Section~\ref{sec:descriptors}).
 
-Each descriptor is a short Python function that takes the density object and
-returns one number. All descriptors are kept in a single list, the registry,
-together with a record of each: its name, domain, units, range of values and
-references, the cached quantities it needs, and the cases in which
-it is undefined, with the value returned instead. Everything else is built from
-this list: the columns of the output, which always appear in the same order, the
-descriptor catalogue and the invariance tests of Section~\ref{sec:software}.
+The cell is divided into three regions with the covalent radii $R_i$ of the
+atoms~\cite{cordero2008}. Around every nucleus $i$ lie a core sphere of radius
+$aR_i$ and an outer sphere of radius $bR_i$. A grid point belongs to the core
+if it lies inside any core sphere, to the bond region if it lies inside an
+outer sphere but in no core sphere, and to the interstitial region otherwise.
+The factors $a=0.79$ and $b=1.14$ come from the bond lengths of our dataset.
+For each atom A with nearest neighbour B at distance $d$, we compute the ratio
+$d/(R_A+R_B)$, where $R_A$ and $R_B$ are the covalent radii of the two atoms;
+$a$ and $b$ are the 1st and 99th percentiles of this ratio over all atoms. The
+core spheres of two bonded atoms therefore almost never overlap, and almost no
+bond passes through the interstitial region. The regions scale with the size of
+the atoms, and \texttt{pydemi sweep} shows how the descriptors change with $a$
+and $b$ (Section~\ref{sec:software}).
+
+The site descriptors are computed for each atom, so each grid point must also
+be assigned to an atom. For the bond-region charge of an atom, a bond-region
+point belongs to the atom with the smallest $r/R_i$, where $r$ is the distance
+of the point from nucleus $i$. The bond charges of the atoms then add up to that
+of the cell. For $m_1$ and $\zeta$, a point belongs to its nearest nucleus. The
+fuzzy cells of Becke~\cite{becke1988}, which share points smoothly between
+neighbouring atoms, are available as an alternative. All results in this work
+use the nearest nucleus.
+
+Each descriptor is a short Python function that takes the density and returns
+one number. All descriptors are kept in one list, the registry, together with a
+record of each: its name, domain, units, range of values and references, the
+stored quantities it needs, and the cases in which it is undefined. In such a
+case, for example a uniform density, it returns a documented value and sets a
+flag in the output instead of returning an empty value. The output columns,
+which always appear in the same order, the descriptor catalogue and the
+invariance tests of Section~\ref{sec:software} are all built from this list.
+Each output row also records where its density came from: a \texttt{CHGCAR} or
+the ChargE3Net model.
+
 In this work, the descriptors are computed for the charge densities of 6,059
 inorganic crystals of 87 elements from our earlier study~\cite{kumar2026}. The
-structures were taken from the Materials Project, and the densities were
-computed with VASP~\rev{\cite{kresse1996,kresse1996cms}}, the PBE functional~\cite{perdew1996} and
-PAW potentials~\cite{blochl1994,kresse1999}, with a plane-wave cutoff of
-500\,eV, a $k$-point spacing of 0.1\,\AA$^{-1}$ and a final calculation with the
-tetrahedron method\rev{~\cite{blochl1994tetra}}. The set contains elemental solids, intermetallic compounds
-and compounds of metals with non-metals (borides, carbides, hydrides,
-pnictides, chalcogenides, oxides and halides), so metallic, covalent and ionic
-bonding are all represented. Section~S1 of the Supporting Information gives \rev{the number of structures in
-each class}.
+structures were taken from the Materials Project~\cite{jain2013}. The densities
+were computed with VASP~\cite{kresse1996,kresse1996cms}, the PBE
+functional~\cite{perdew1996} and PAW potentials~\cite{blochl1994,kresse1999},
+with a plane-wave cutoff of 500\,eV, a $k$-point spacing of 0.1\,\AA$^{-1}$ and
+a final calculation with the tetrahedron method~\cite{blochl1994tetra}. The set
+contains elemental solids, intermetallic compounds and compounds of metals with
+non-metals (borides, carbides, hydrides, pnictides, chalcogenides, oxides and
+halides), so metallic, covalent and ionic bonding are all represented.
+Section~S1 of the Supporting Information gives the number of structures in each
+class.
 
 % ==========================================================================
 \section{Results and Discussions}
