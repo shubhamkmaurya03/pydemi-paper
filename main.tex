@@ -232,7 +232,7 @@ PAW potentials~\cite{blochl1994,kresse1999}, with a plane-wave cutoff of
 tetrahedron method\rev{~\cite{blochl1994tetra}}. The set contains elemental solids, intermetallic compounds
 and compounds of metals with non-metals (borides, carbides, hydrides,
 pnictides, chalcogenides, oxides and halides), so metallic, covalent and ionic
-bonding are all represented. Section~S6 of the Supporting Information gives the
+bonding are all represented. Section~S1 of the Supporting Information gives the
 DFT settings in full and the number of structures in each class.
 
 % ==========================================================================
@@ -241,7 +241,7 @@ DFT settings in full and the number of structures in each class.
 
 \subsection{The Descriptors}
 %Below, $k$ runs over the grid points and $r_k$ is the distance from grid point $k$ to its nearest nucleus.
-\textcolor{red}{Pydemi computes \rev{54} descriptors in three groups, designed to capture complementary aspects of the electronic charge density. \rev{Twenty of them correlate strongly with another descriptor ($|\rho_s|\geq0.80$ on the training set) and add little information; of each such group, the descriptor most important for the property models is kept. Tables~\ref{tab:families} and~\ref{tab:families2} list the 34 that remain, which are used in the rest of this work, and Section~S1 of the Supporting Information gives the definitions of all 54.} The bonding descriptors characterize how charge is distributed relative to the atomic positions and in the regions connecting neighboring atoms. They therefore provide information about charge localization, interatomic charge accumulation, density anisotropy, and weak-interaction regions. The structural descriptors, in contrast, characterize properties of the density over the entire periodic cell, including its spatial connectivity, critical-point distribution, directional anisotropy and degree of spatial localization. Finally, the site-heterogeneity descriptors quantify how the local charge environments vary among atoms in a crystal. This distinction is important because two materials may have similar average charge distributions but differ substantially in the variation of their local atomic environments. By retaining these three levels of information, Pydemi combines local bonding characteristics, collective features of the periodic density, and site-to-site variations within a common representation.}
+\textcolor{red}{Pydemi computes \rev{54} descriptors in three groups, designed to capture complementary aspects of the electronic charge density. \rev{Twenty of them correlate strongly with another descriptor ($|\rho_s|\geq0.80$ on the training set) and add little information; of each such group, the descriptor most important for the property models is kept. Tables~\ref{tab:families} and~\ref{tab:families2} list the 34 that remain, which are used in the rest of this work, and Section~S2 of the Supporting Information gives the definitions of all 54.} The bonding descriptors characterize how charge is distributed relative to the atomic positions and in the regions connecting neighboring atoms. They therefore provide information about charge localization, interatomic charge accumulation, density anisotropy, and weak-interaction regions. The structural descriptors, in contrast, characterize properties of the density over the entire periodic cell, including its spatial connectivity, critical-point distribution, directional anisotropy and degree of spatial localization. Finally, the site-heterogeneity descriptors quantify how the local charge environments vary among atoms in a crystal. This distinction is important because two materials may have similar average charge distributions but differ substantially in the variation of their local atomic environments. By retaining these three levels of information, Pydemi combines local bonding characteristics, collective features of the periodic density, and site-to-site variations within a common representation.}
 
 \begin{table}[!tp]
 \centering
@@ -249,7 +249,7 @@ DFT settings in full and the number of structures in each class.
 the name used in the package. Core, \rev{bond region} and interstitial region
 as defined in Section~\ref{sec:design}. The signed NCI density is given in
 atomic units, as is usual for this quantity. Formulas
-in Section~S1 of the Supporting Information, ranges and references in the
+in Section~S2 of the Supporting Information, ranges and references in the
 reference document of the package.}
 \label{tab:families}
 \footnotesize
@@ -386,7 +386,7 @@ Materials Project used other PAW potentials than our dataset, with a different
 number of valence electrons. We therefore} took the released network as the starting point and trained it
 further on the densities of our dataset (fine-tuning), with 5,152 structures for
 training, 302 for validation and 605 for testing. This gave a lower error than
-the same network trained from scratch on our data alone (Section~S2 of the
+the same network trained from scratch on our data alone (Section~S4 of the
 Supporting Information). The fine-tuned model is included in pydemi and covers
 87 elements, every element from hydrogen to plutonium except Kr, Xe, Po, At, Rn,
 Fr and Ra.
@@ -397,7 +397,7 @@ it so that it holds exactly the valence electrons of the atoms in the cell. The
 result has the same form as a \texttt{CHGCAR} written by a DFT calculation, so
 all descriptors are computed from it in the same way, with no change to the
 analysis. Its cost grows with the number of atoms and grid points, and a GPU is
-used when one is available. Technical details are given in Section~S2 of the Supporting Information.
+used when one is available. Technical details are given in Section~S4 of the Supporting Information.
 
 \begin{figure}[htbp]
 \centering
@@ -408,8 +408,8 @@ density, grouped by domain\rev{, for the 34 descriptors of Tables~\ref{tab:famil
 ranking of the structures by each descriptor:} Spearman rank correlation $\rho_s$ between the two
 sets of values (axis from 0.8 to 1; the \rev{four} descriptors below 0.8 are marked
 with their value; dotted lines at 0.95 and 0.99\rev{; bars coloured by domain, as the labels}). \rev{$\rho_s\geq0.99$ for 22
-descriptors, $0.95\leq\rho_s<0.99$ for 3 and $\rho_s<0.95$ for 9.} Parity plots of all 54
-descriptors\rev{, with the median relative difference of its values,} are given in Figs.~S1 and S2 of the Supporting Information.}
+descriptors, $0.95\leq\rho_s<0.99$ for 3 and $\rho_s<0.95$ for 9.} \rev{Parity plots of the 34
+descriptors are given in Figs.~S1 and S2 of the Supporting Information.}}
 \label{fig:ml}
 \end{figure}
 
@@ -420,16 +420,15 @@ charge. It
 is somewhat larger for crystals with lanthanides or actinides. The question for
 pydemi is whether such small differences change the descriptors. We
 therefore computed each descriptor from both densities for the 605 test
-materials and compared the two sets of values in two ways. First, we checked
+materials and \rev{checked}
 whether the descriptor sorts the materials in the same order from both
 densities, using the Spearman rank correlation $\rho_s$, which is 1 when the two
 orders are identical and becomes smaller as more materials change places. This
 matters because a property model learns how a property changes from one material
 to another, and a descriptor that mixes up the order of the materials would
-mislead it. Second, we measured how much the values themselves differ (median
-relative difference\rev{, Figs.~S1 and S2 of the Supporting Information}). For \rev{25 of the 34} descriptors, $\rho_s$
-is at least 0.95, and for \rev{22} of them at least 0.99, and most of them change by
-less than 1\%. These \rev{25} are all \rev{8} heterogeneity descriptors, \rev{12} of the \rev{15}
+mislead it. \rev{Parity plots of all 34 descriptors are given in Figs.~S1 and S2 of
+the Supporting Information.} For \rev{25 of the 34} descriptors, $\rho_s$
+is at least 0.95, and for \rev{22} of them at least 0.99. These \rev{25} are all \rev{8} heterogeneity descriptors, \rev{12} of the \rev{15}
 bonding descriptors and \rev{5} of the \rev{11} structural descriptors (Fig.~\ref{fig:ml}). The other \rev{9} fall into four groups, each with a
 clear reason. The counts of maxima and minima of the density change because the
 prediction adds or removes tiny bumps in flat regions far from the atoms,
@@ -442,9 +441,7 @@ prediction. The last group are \rev{three} anisotropy measures, namely the \rev{
 of the tensor of gradient directions and the percolation
 anisotropy. They are predicted accurately, but many materials share almost the
 same value (every cubic crystal, for instance, is isotropic), so tiny
-differences reorder them. Several of these values are close to zero, so their
-relative error looks large although the absolute
-difference is small. When
+differences reorder them. When
 the density is predicted, the \rev{25} can therefore be used as they are, and the
 other \rev{9} with care. For these \rev{9}, the value from a predicted density
 should not be used to rank or compare individual materials; where a DFT
@@ -484,7 +481,7 @@ descriptors the models rely on, we used SHAP values~\cite{lundberg2020}, which
 split each prediction into the contributions of the individual descriptors. We
 also retrained every model on only the ten most important descriptors of its
 property, chosen on the training set. All details are given in
-Section~S3 of the Supporting Information. LightGBM was the most accurate of the
+Section~S5.2 of the Supporting Information. LightGBM was the most accurate of the
 three models for \rev{all 17 properties, for the direct gap only narrowly ahead of
 the random forest}. Its test scores are
 given in Table~\ref{tab:properties} and Fig.~\ref{fig:properties}.
@@ -506,7 +503,7 @@ are shown, ordered by the number of properties for which they are among the ten.
 \caption{Test scores of tuned LightGBM models on the pydemi descriptors: $R^2$,
 or ROC-AUC for the two classifications, with all \rev{34} descriptors and\rev{, in brackets,} with the ten most important
 descriptors of each property\rev{; mean $\pm$ standard deviation over five random
-splits of the structures (each score itself the mean over five seeds; Section~S3 of
+splits of the structures (each score itself the mean over five seeds; Section~S5.1 of
 the Supporting Information)}. MAE: mean absolute error\rev{, mean over the splits, with the ten descriptors in brackets}. $n$: training and test materials \rev{of a split}.}
 \label{tab:properties}
 \begin{adjustbox}{width=\textwidth}
@@ -547,7 +544,7 @@ To place these scores, we compared the descriptors with the models of Kumar et~a
 that comes with the dataset} (Table~\ref{tab:compare}). These models use a compressed representation of the full density grid,
 compositional (Magpie) features, both together, and the graph neural network MEGNet~\cite{chen2019}. We also trained MatTen,
 an equivariant graph neural network for elastic properties~\cite{wen2024}, on
-the same data (Section~S3 of the Supporting Information). For this comparison,
+the same data (Section~S5.1 of the Supporting Information). For this comparison,
 our models were trained on the target values of Kumar et~al.~\cite{kumar2026}\rev{, with
 their split (4,847 structures for training, 606 for validation and 606 for
 testing)}. For the
@@ -597,7 +594,7 @@ in a few descriptors. Models trained on only the ten most important descriptors
 of each property, chosen on the training set (Fig.~\ref{fig:top10}), are almost as accurate as those trained on
 all \rev{34}. Their test score is lower by only \rev{0.003 to 0.051}
 (Table~\ref{tab:properties}). \rev{The 34 descriptors themselves predict as well as all 54:
-the test score changes by $-0.020$ to $+0.012$ (Supporting Information, Section~S3).}
+the test score changes by $-0.020$ to $+0.012$ (Supporting Information, Section~S5.3).}
 Across all properties, these lists together use \rev{25 of the 34} descriptors, and
 a few of them appear for most properties, led by \rev{the NCI volume fraction (14
 of the 17 lists), and the mean interstitial density, the Shannon entropy, the mean
@@ -619,7 +616,7 @@ give the same prediction, and how close each prediction is to the DFT value.
 Table~\ref{tab:properties} for $G$, $E$, $C_{12}$, $C_{44}$, the Debye temperature, the
 transverse sound velocity, both thermal conductivities and the formation and cohesive energies,
 because a few of its materials are predicted poorly: from the DFT density, $G$,
-$E$ and $C_{44}$ have an $R^2$ of 0.84, 0.86 and 0.82, against 0.90, 0.91 and 0.87
+$E$ and $C_{44}$ have an $R^2$ of \rev{0.85, 0.86 and 0.81}, against 0.90, 0.91 and 0.87
 on average over the random splits. It is easier than all five for the band gap and
 the refractive index.}
 
@@ -655,7 +652,7 @@ is direct is predicted poorly by both routes, with an ROC-AUC of \rev{0.73 from
 the DFT and 0.73 from the predicted density; most direct-gap materials are
 classified as indirect (36 and 42 of 54), and the accuracy of 78\% and 77\% is
 little above the 70\% of always answering indirect}. \rev{Further details are given in
-Section~S4 of the Supporting Information.}
+Section~S5.4 of the Supporting Information.}
 
 The test structures were relaxed with DFT. Given such a structure, pydemi
 obtains the descriptors and the properties without \rev{a DFT calculation of} the density.
@@ -704,7 +701,7 @@ descriptors of one structure took 3.3\,s in the median, and those of the whole
 dataset took 37 minutes with 16 structures computed in parallel. The
 time depends mainly on the size of the density grid, not on the number of
 atoms. Even the largest \texttt{CHGCAR} of the dataset (350\,MB) took 54\,s
-and \rev{at most 2.8}\,GB of memory (Section~S6 of the
+and \rev{at most 2.8}\,GB of memory (Section~S1 of the
 Supporting Information).
 
 The graphical interface (\texttt{pydemi gui}) starts a local server and opens in
@@ -737,7 +734,7 @@ one structure with the output of the original ChargE3Net code. The property mode
 are tested by comparing their predictions with those saved when the models were
 trained. The interface is tested by checking that each figure is drawn from the
 same numbers that give its descriptor. The tests run automatically on Linux, macOS
-and Windows each time the code changes, and Section~S5 of the Supporting
+and Windows each time the code changes, and Section~S3 of the Supporting
 Information \rev{describes them}.
 
 \begin{figure}[htbp]
@@ -796,10 +793,10 @@ corresponding author upon reasonable request.}
 \begin{suppinfo}
 The Supporting Information is available free of charge.
 \begin{itemize}
-\item Definitions of all 54 descriptors and their transfer to predicted densities;
-details, \rev{top-ten lists and correlated descriptors} of the property
-models; property predictions from predicted densities; \rev{the validation tests}; the dataset
-and the cost of the run (PDF)
+\item \rev{The dataset and the cost of the run; definitions of all 54 descriptors;
+the validation tests; the predicted densities and the transfer of the descriptors;
+details of the property models, including the correlated descriptors and the
+property predictions from predicted densities (PDF)}
 \end{itemize}
 \end{suppinfo}
 

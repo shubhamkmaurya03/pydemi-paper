@@ -10,13 +10,14 @@
 \usepackage{amssymb}
 \usepackage{booktabs}
 \usepackage{float}
+\usepackage{afterpage}
 \usepackage{adjustbox}
 \usepackage{etoolbox}
 \usepackage[breaklinks=true,colorlinks,citecolor=blue,linkcolor=blue,urlcolor=blue]{hyperref}
 % tables and captions single-spaced; the text stays double-spaced for review
 \AtBeginEnvironment{table}{\def\baselinestretch{1}}
 \AtBeginEnvironment{figure}{\def\baselinestretch{1}}
-\newcommand{\rev}[1]{{\color{blue}#1}}
+\newcommand{\rev}[1]{#1}
 % let large floats share a page with text instead of leaving half-empty float pages
 \renewcommand{\topfraction}{0.9}
 \renewcommand{\bottomfraction}{0.8}
@@ -51,6 +52,49 @@
 \newcommand{\dn}[1]{\texttt{\detokenize{#1}}}
 
 %\linenumbers
+
+% ==========================================================================
+\section{\rev{Dataset and cost}}
+\label{si:dataset}
+
+\paragraph{Structures.} The dataset of Kumar et~al.\ (J.\ Chem.\ Inf.\ Model.\ 66, 7113, 2026)
+contains 6,059 VASP charge densities of 87 elements. Classes are assigned by the anions present,
+first match: 86 elemental solids, 3,195 intermetallics, 354 borides and
+carbides, 80 hydrides, 653 pnictides, 548 chalcogenides, 607 oxides and 536
+halides. The cells contain 1--152 atoms (median 6) on grids of
+$1.8\times10^5$ to $1.7\times10^6$ points (5th--95th percentile).
+
+\paragraph{DFT calculations.} \rev{The DFT settings are given in Section~2 of
+the main text, and the relaxations are described by Kumar et~al.} Each run
+folder holds the \texttt{CHGCAR} of the final calculation; 4,901 also hold its
+\texttt{OUTCAR}, which records a spin-polarized single-point calculation with one
+PAW dataset per element, the same for every structure of the element, and an
+energy criterion of $10^{-6}$\,eV. \rev{The name and valence charge of the dataset
+of every calculation are available from the corresponding author on request.} In
+221 of these 4,901 runs (4.5\%, 133 of them intermetallics) the self-consistency
+loop stopped at its limit of 200 iterations before reaching the energy criterion;
+these densities are kept. The 1,158 runs without an \texttt{OUTCAR} are assumed
+to follow the same protocol.
+
+\paragraph{Cost.} \rev{In the batch run of Section~6 of the main text, the
+time per structure has a 95th percentile of 15\,s, and the run took 8.4 CPU-hours
+in all.} The time follows the number of grid points (Spearman correlation 0.96)
+more closely than the number of atoms (0.77). The table below gives the time and
+peak memory on one core for three files of different size.
+
+\begin{center}
+\small
+\begin{tabular}{lccc}
+\toprule
+\texttt{CHGCAR} & grid & time & peak memory \\
+\midrule
+FeNi$_3$, 6\,MB & $56^3$ & 0.7\,s & \rev{0.17}\,GB \\
+Al$_2$Te$_5$, 31\,MB & $64\times108\times128$ & 4.1\,s & \rev{0.38}\,GB \\
+SnBi$_2$Te$_4$, 350\,MB & $216^3$ & 54\,s & \rev{2.8}\,GB \\
+\bottomrule
+\end{tabular}
+\end{center}
+
 
 % ==========================================================================
 \section{Descriptor definitions}
@@ -88,7 +132,7 @@ $e$ and $\bar X$ the mean over all sites.}
 \subsection{Bonding (18)}
 
 \begin{table}[H]
-\centering\footnotesize\color{blue}
+\centering\footnotesize
 \caption{\rev{Bonding descriptors.}}
 \label{tab:si_def_bond}
 \renewcommand{\arraystretch}{1.08}
@@ -149,7 +193,7 @@ interpolated) and how much it varies from bond to bond.
 \subsection{Structural (\rev{18})}
 
 \begin{table}[H]
-\centering\footnotesize\color{blue}
+\centering\footnotesize
 \caption{\rev{Structural descriptors.}}
 \label{tab:si_def_struct}
 \renewcommand{\arraystretch}{1.08}
@@ -200,7 +244,7 @@ pseudo-densities (Section~\ref{si:chgcar}), contribute nothing.
 \subsection{Site heterogeneity (18)}
 
 \begin{table}[H]
-\centering\footnotesize\color{blue}
+\centering\footnotesize
 \caption{\rev{Site-heterogeneity descriptors. $X^{(i)}$ is $m_1^{(i)}$ [\AA] for the names
 that begin with \dn{m1}, $f_\mathrm{bond}^{(i)}$ for \dn{f_bond} and $\zeta^{(i)}$ for
 \dn{zeta}; the units of the descriptors follow ([\AA] or [\AA$^2$] for $m_1$).}}
@@ -251,206 +295,26 @@ supercell of such a structure gives, and the between-element variance is zero (f
 an elemental crystal.
 \end{itemize}}\par}
 
-\subsection{\rev{Limits of a \texttt{CHGCAR}}}
+\subsection{\rev{Density in a \texttt{CHGCAR}}}
 \label{si:chgcar}
 
-\rev{\paragraph{Critical points.} Saddle points of the density are not counted,
+\rev{\paragraph{Negative density.} A \texttt{CHGCAR} holds the pseudo-valence
+density plus the compensation charge of the PAW method, which is pseudized inside
+each augmentation sphere. The density is therefore negative somewhere in 61\% of
+the structures. These negative values hold a median of $3.1\times10^{-4}$ of the
+valence charge and, in all but three structures, lie within 0.5\,\AA{} of a
+nucleus. Except for the Shannon entropy and the disequilibrium
+(Section~\ref{si:defs}), all descriptors, including the moments $m_n$ and the
+region fractions, use $\rho$ as it is, negative values included, so $\rho_{\min}$
+mostly reflects the pseudization.}
+
+\rev{\paragraph{Maxima.} A pseudized atom can lack a maximum at its nucleus and
+have one on a shell around it instead. pydemi therefore counts as non-nuclear only
+the maxima outside every core sphere; 11\% of the structures have such maxima.
+The interstitial density and the percolation levels, whose bottlenecks lie near
+the sphere radius where the pseudo and all-electron densities nearly agree, are
+hardly affected by the pseudization. Saddle points of the density are not counted,
 because they cannot be located reliably on a grid; only maxima and minima are.}
-
-\paragraph{PAW pseudo-densities.} A \texttt{CHGCAR} holds the pseudo-valence
-density plus the compensation charge of the PAW method, which is pseudized
-inside each augmentation sphere. The density is negative somewhere in 61\% of
-the structures, so $\rho_{\min}$ mostly reflects the pseudization, and pseudized
-atoms can lack a maximum at the nucleus \rev{and have one on a shell around it
-instead. pydemi therefore counts as non-nuclear only the maxima outside every
-core sphere: 11\% of the structures have such maxima, against 6\% when all
-maxima inside the augmentation spheres are excluded, which would need the
-augmentation radii, not part of a \texttt{CHGCAR}}. The interstitial density and the percolation levels, whose bottlenecks
-lie near the sphere radius where pseudo and all-electron densities nearly
-agree, are not affected. \rev{Except for the Shannon entropy and the disequilibrium (Section~\ref{si:defs}),
-all descriptors, including the moments $m_n$ and the region fractions, use $\rho$ as it
-is, negative values included.
-These values hold a median of $3.1\times10^{-4}$ of the valence charge and, in all but three
-structures, lie within 0.5\,\AA{} of a nucleus.}
-
-
-% ==========================================================================
-\section{\rev{Descriptors of predicted densities}}
-\label{si:ml}
-
-\paragraph{Density model.} The ChargE3Net architecture is used unchanged
-(three interaction layers, $l_{\max}=4$, 4\,\AA{} cutoff; 1.9 million
-parameters). The error of a predicted density is measured by the normalized
-mean absolute percentage error,
-$\mathrm{NMAPE}=100\%\times\sum_k|\rho_k^\mathrm{pred}-\rho_k^\mathrm{DFT}|/\sum_k|\rho_k^\mathrm{DFT}|$,
-over the grid points $k$. \rev{The network was fine-tuned from the published Materials
-Project checkpoint (Section~4 of the main text) with the Adam optimizer and the mean
-absolute error of the density at random grid points as the loss, and the checkpoint
-with the lowest validation NMAPE was kept (about 18 hours on one NVIDIA RTX A5000).}
-On 1,000 random grid points of each test structure, the
-released weights used as they are give a median NMAPE of 32\%\rev{,} the same network
-trained from scratch on the dataset gives 0.78\%, and the fine-tuned model 0.59\%,
-better than the one from scratch for 470 of the 605 structures. The copy of the
-network in pydemi reproduces the predictions of the original ChargE3Net code to
-$6\times10^{-7}$ of the peak density for the structures checked.
-Predicting a density with ChargE3Net takes about 0.35\,ms per pair of an atom
-and a grid point within the 4\,\AA{} cutoff on one CPU core; for the $40^3$ grid
-of BeCo (2 million pairs) this is 12 minutes. A GPU makes it much faster.
-
-\paragraph{Accuracy of the predicted densities.} On the full DFT grids of the
-605 test structures, the \rev{mean} NMAPE of the predictions is 0.72\%\rev{; the} worst
-case, YbPrZn$_2$, has 10.4\%. Before rescaling, the predicted densities integrate
-to the nominal electron count within 0.13\% (median; largest deviation 1.5\%).
-
-\begin{figure}[p]
-\centering
-\includegraphics[width=\textwidth,height=0.78\textheight,keepaspectratio]{figures/fig_si_ml_parity_1.pdf}
-\caption{Descriptors of the predicted (ChargE3Net) against the DFT densities for
-the 605 test structures of the density model, first 28 of the \rev{54}
-descriptors in the order of the pydemi catalogue (title colour: blue bonding, green
-structural, purple heterogeneity). Red: structures containing lanthanides or
-actinides. In each panel: Spearman correlation $\rho_s$ and median relative
-error $|a-b|/\max(|a|,|b|)$ over the structures (0\% where both values are zero
-for most structures, as for the non-nuclear maxima). Logarithmic axes where the
-values span two to six decades.}
-\label{fig:si_ml_parity_1}
-\end{figure}
-
-\begin{figure}[p]
-\centering
-\includegraphics[width=\textwidth,height=0.85\textheight,keepaspectratio]{figures/fig_si_ml_parity_2.pdf}
-\caption{As Fig.~\ref{fig:si_ml_parity_1}, for the remaining \rev{26} descriptors.}
-\label{fig:si_ml_parity_2}
-\end{figure}
-
-% ==========================================================================
-\section{Property models}
-\label{si:props}
-
-\paragraph{Targets.} All targets were downloaded from the Materials Project
-(database version 2026.04.13) for the same material identifiers; the moduli are
-the Voigt--Reuss--Hill averages. Elastic data were kept only where $K$ and
-$G$ lie between 0 and 1000\,GPa and equal the values in the dataset of Kumar
-et~al.\ (J.\ Chem.\ Inf.\ Model.\ 66, 7113, 2026) to 0.001\,GPa (6,000
-materials), and $C_{11}$, $C_{12}$ and $C_{44}$ only where the stiffness tensor
-is mechanically stable, with its smallest eigenvalue above 1\,GPa (5,791). The
-direct-gap label is defined only for materials with a gap (1,836). \rev{The
-refractive index is used only for a PBE gap of at least 0.5\,eV (1,124 of the
-1,362 materials with a value), because $\varepsilon_\infty$ grows without bound
-as the gap closes and is not defined for a metal. Below this gap the values are
-not physical: the 238 materials left out include 28 with $n>6$, up to $n=25.9$
-for a gap of 0.11\,eV.}
-
-\rev{\paragraph{Split.} The test set is the 605 test structures of the density
-model (Section~S2). The other structures keep their place in the split of Kumar
-et~al., and the 543 structures of its test set that are not among the 605 are
-added to the training set: 4,908 structures for training, 546 for validation and
-605 for testing.}
-
-\rev{\paragraph{Random splits.} To show how much a test score depends on the
-choice of the test set, the protocol was repeated on five random splits of all
-structures with the same sizes (605 test, 546 validation, the rest for
-training). For each split and property, LightGBM with the tuned
-hyper-parameters of the split above (not tuned again) was trained with
-the five seeds and early stopping on the validation set, and the test score was
-averaged over the seeds. Table~3 gives the mean and the standard deviation over
-the five splits, for all descriptors and, with the parameters of the top-ten
-models, for the ten most important descriptors of each property. The test set of
-the 605 structures gives a lower score than all five random test sets for
-$G$, $E$, $C_{12}$ and $C_{44}$, and a higher one than all five for
-the band gap and the refractive index.}
-
-\paragraph{Comparison of Table~4.} For the comparison of Table~4 of the main text, LightGBM models
-were also trained with the same protocol \rev{on the split of Kumar et~al.
-(4,847 training, 606 validation and 606 test structures), on the three moduli
-and} on two columns of their dataset: the
-energy relative to the free atoms, and the Debye temperature of the 4,903
-materials that have one there (equal to the Materials Project value for all of
-them). For the same comparison we trained MatTen (Wen et~al., Digital
-Discovery 3, 869, 2024) with its published code on the same split and target
-values, one model with a scalar output per target, with the Adam optimizer
-(learning rate 0.01, weight decay $10^{-5}$), batches of 32 structures, at most
-300 epochs with early stopping on the validation error (patience 150), and the
-checkpoint with the lowest validation error.
-
-\paragraph{Training.} Inputs: the \rev{34 descriptors left after removing correlated ones (see Correlated descriptors below)}. Ridge and logistic regression: median
-imputation, standardization, penalty from $10^{-3}$ to $10^{3}$ (13 values)
-chosen on the validation set. Random forests: 500 trees, $\frac13$ of the
-features per split for regression and $\sqrt{n}$ for classification, median
-imputation. LightGBM: missing values handled natively; 50 Optuna TPE trials
-(sampler seed 0) over learning rate 0.01--0.1 (log), 7--127 leaves (log),
-minimum leaf size 5--100 (log), feature fraction 0.3--1, bagging fraction
-0.5--1 and $L_1$, $L_2$ penalties $10^{-8}$--10 (log); objective the squared
-error of the (transformed) target or the log-loss; early stopping after 200
-rounds without improvement on the validation set, at most 10,000 rounds.
-$\log_{10}$ was applied to the refractive index. \rev{Three} of the 34 LightGBM models, those of \rev{$C_{11}$, the Clarke conductivity and the formation energy} with all \rev{34} descriptors, used more than 9,500 rounds on average, so a larger cap could improve them slightly. SHAP values are the
-exact tree contributions of LightGBM on the test set, averaged over the seeds.
-
-\paragraph{Ten descriptors per property.} For each property, the \rev{34} descriptors
-were ranked by their mean absolute SHAP value in the five LightGBM models on the
-\emph{training} set, averaged over the seeds; the ten highest
-(Fig.~3 of the main text) were the only inputs of a second set of ridge, random
-forest and LightGBM models, trained and tuned exactly as above.
-
-\paragraph{Correlated descriptors.} On the \rev{4,908} training structures, the
-Spearman correlation $\rho_s$ was computed between all pairs of the \rev{54}
-descriptors. Descriptors were clustered by complete linkage on $1-|\rho_s|$ with
-a threshold of \rev{0.20}, so that every pair in a cluster has $|\rho_s|\geq\rev{0.80}$;
-in each of the \rev{13} clusters with more than one member, \rev{one descriptor, in general
-the one} with the
-largest mean SHAP share over the 17 properties (training set, models on all 54) was kept and the
-other \rev{20} were dropped (Table~\ref{tab:si_redundant_groups}). \rev{The remaining 34 are
-the inputs of all property models. Against models on all 54 descriptors, trained
-exactly as above, they change the test score by $-0.020$ to $+0.012$; the change and its
-95\% interval come from a paired bootstrap of the test materials (2,000 resamples)
-on the predictions averaged over the five seeds, and the interval excludes zero
-only for $G$ ($+0.012$), $E$ ($+0.005$) and $C_{44}$ ($-0.011$).}
-
-\begin{table}[htbp]
-\centering
-\caption{The \rev{20} descriptors that correlate with another one at
-$|\rho_s|\geq\rev{0.80}$ (training set), the descriptor kept in their group, their
-Spearman correlation with it, and the reason. $m_1$, $m_2$: first and second
-moments of the distance of the charge from its nearest nucleus; $t_i$:
-eigenvalues of the tensor of gradient directions $T$; FA: its fractional anisotropy; $\zeta$:
-non-radial gradient share (definitions in Section~\ref{si:defs}).}
-\label{tab:si_redundant_groups}
-\footnotesize
-\begin{adjustbox}{max width=\textwidth}
-\begin{tabular}{>{\raggedright}p{3.6cm}>{\raggedright}p{2.6cm}>{\raggedright}p{1.3cm}>{\raggedright\arraybackslash}p{6.6cm}}
-\toprule
-Dropped & Kept & $\rho_s$ & Reason \\
-\midrule
-\csname @@input\endcsname tables/tab_si_redundant_groups.tex 
-\bottomrule
-\end{tabular}
-\end{adjustbox}
-\end{table}
-
-% ==========================================================================
-\section{Properties from predicted densities}
-\label{si:mlprops}
-
-\rev{The test structures of the property models of Section~5 of the main text are
-the 605 test structures of the density model (Section~S3), so neither model had
-seen them. The LightGBM models trained with this split (\rev{the 34 descriptors of the main text}, five
-seeds) were applied to the descriptors of their DFT and of their predicted
-densities.} \rev{The scores of both routes on the 605 structures (Fig.~5 of the
-main text) are the mean over the five seeds of the score of each seed; the
-agreement between the routes is computed from the predictions averaged over the
-five seeds.}
-
-\rev{For each property we computed} the share of the mean absolute SHAP
-value of the model (DFT descriptors, mean over the five seeds) that falls on the
-\rev{9 of the 34} descriptors with $\rho_s<0.95$ (Section~S2). Over the \rev{15} regression
-properties, the loss of $R^2$ from the DFT to the ML descriptors increases \rev{with
-this share (Spearman rank correlation 0.55)}. The same \rev{9} descriptors account
-for \rev{46 to 65\%} of the difference between the two predictions, measured as the
-mean absolute change of each descriptor's SHAP value between the two routes;
-the bounded bond ellipticity contributes most for \rev{10} of the 15 regression
-properties, \rev{the number of density minima for $G$, $E$, $C_{11}$ and $C_{44}$, and the
-negative-Laplacian volume fraction for the cohesive energy}.
-
 
 % ==========================================================================
 \section{\rev{Validation tests}}
@@ -468,7 +332,7 @@ cells with non-orthogonal axes are covered.}
 inputs, such as both cell shapes or both partitions, is counted once.}}
 \label{tab:si_tests}
 \small
-\begin{tabular}{@{}lc>{\raggedright\arraybackslash\leavevmode\color{blue}}p{9.5cm}@{}}
+\begin{tabular}{@{}lc>{\raggedright\arraybackslash\leavevmode}p{9.5cm}@{}}
 \toprule
 \rev{Test type} & \rev{No.\ of tests} & How it is done \\
 \midrule
@@ -516,46 +380,173 @@ code to $10^{-5}$ of the maximum density. The property models and the graphical
 interface reproduce their stored or computed values to round-off.}
 
 % ==========================================================================
-\section{Dataset and cost of the run}
-\label{si:dataset}
+\section{\rev{Predicted densities}}
+\label{si:ml}
 
-\paragraph{Structures.} The dataset of Kumar et~al.\ (J.\ Chem.\ Inf.\ Model.\ 66, 7113, 2026)
-contains 6,059 VASP charge densities of 87 elements. Classes are assigned by the anions present,
-first match: 86 elemental solids, 3,195 intermetallics, 354 borides and
-carbides, 80 hydrides, 653 pnictides, 548 chalcogenides, 607 oxides and 536
-halides. The cells contain 1--152 atoms (median 6) on grids of
-$1.8\times10^5$ to $1.7\times10^6$ points (5th--95th percentile).
+\paragraph{Density model.} The ChargE3Net architecture is used unchanged
+(three interaction layers, $l_{\max}=4$, 4\,\AA{} cutoff; 1.9 million
+parameters). \rev{The network was fine-tuned from the published Materials
+Project checkpoint (Section~4 of the main text) with the Adam optimizer and the mean
+absolute error of the density at random grid points as the loss, and the checkpoint
+with the lowest validation error was kept (about 18 hours on one NVIDIA RTX A5000).}
 
-\paragraph{DFT calculations.} \rev{The DFT settings are given in Section~2 of
-the main text, and the relaxations are described by Kumar et~al.} Each run
-folder holds the \texttt{CHGCAR} of the final calculation; 4,901 also hold its
-\texttt{OUTCAR}, which records a spin-polarized single-point calculation with one
-PAW dataset per element, the same for every structure of the element, and an
-energy criterion of $10^{-6}$\,eV. \rev{The name and valence charge of the dataset
-of every calculation are available from the corresponding author on request.} In
-221 of these 4,901 runs (4.5\%, 133 of them intermetallics) the self-consistency
-loop stopped at its limit of 200 iterations before reaching the energy criterion;
-these densities are kept. The 1,158 runs without an \texttt{OUTCAR} are assumed
-to follow the same protocol.
+\paragraph{Accuracy.} The error of a predicted density is measured by the normalized
+mean absolute percentage error,
+$\mathrm{NMAPE}=100\%\times\sum_k|\rho_k^\mathrm{pred}-\rho_k^\mathrm{DFT}|/\sum_k|\rho_k^\mathrm{DFT}|$,
+over the grid points $k$. \rev{To compare training choices, it was evaluated on
+1,000 random grid points of each test structure:} the
+released weights used as they are give a median NMAPE of 32\%\rev{,} the same network
+trained from scratch on the dataset gives 0.78\%, and the fine-tuned model 0.59\%,
+better than the one from scratch for 470 of the 605 structures. On the full DFT
+grids of the 605 test structures, the NMAPE of the fine-tuned model has a
+\rev{median of 0.58\% and a mean of 0.72\%}; the worst case, YbPrZn$_2$, has 10.4\%.
+Before rescaling, the predicted densities integrate to the nominal electron count
+within 0.13\% (median; largest deviation 1.5\%).
 
-\paragraph{Cost.} \rev{In the batch run of Section~6 of the main text, the
-time per structure has a 95th percentile of 15\,s, and the run took 8.4 CPU-hours
-in all.} The time follows the number of grid points (Spearman correlation 0.96)
-more closely than the number of atoms (0.77). The table below gives the time and
-peak memory on one core for three files of different size.
+\begin{figure}[p]
+\centering
+\includegraphics[width=\textwidth,height=0.78\textheight,keepaspectratio]{figures/fig_si_ml_parity_1.pdf}
+\caption{Descriptors of the predicted (ChargE3Net) against the DFT densities for
+the 605 test structures of the density model, first \rev{17 of the 34}
+descriptors of the main text in the order of the pydemi catalogue (title colour: blue bonding, green
+structural, purple heterogeneity). Red: structures containing lanthanides or
+actinides. \rev{In each panel: Spearman correlation $\rho_s$.} Logarithmic axes where the
+values span two to six decades.}
+\label{fig:si_ml_parity_1}
+\end{figure}
 
-\begin{center}
-\small
-\begin{tabular}{lccc}
+\begin{figure}[p]
+\centering
+\includegraphics[width=\textwidth,height=0.85\textheight,keepaspectratio]{figures/fig_si_ml_parity_2.pdf}
+\caption{As Fig.~\ref{fig:si_ml_parity_1}, for the remaining \rev{17} descriptors.}
+\label{fig:si_ml_parity_2}
+\end{figure}
+\afterpage{\clearpage}  % Figs. S1 and S2 on the pages after this one, not at the end
+
+% ==========================================================================
+\clearpage
+\section{Property models}
+\label{si:props}
+
+\rev{\subsection{Targets and split}}
+
+\paragraph{Targets.} All targets were downloaded from the Materials Project
+(database version 2026.04.13) for the same material identifiers; the moduli are
+the Voigt--Reuss--Hill averages. Elastic data were kept only where $K$ and
+$G$ lie between 0 and 1000\,GPa and equal the values in the dataset of Kumar
+et~al.\ (J.\ Chem.\ Inf.\ Model.\ 66, 7113, 2026) to 0.001\,GPa (6,000
+materials), and $C_{11}$, $C_{12}$ and $C_{44}$ only where the stiffness tensor
+is mechanically stable, with its smallest eigenvalue above 1\,GPa (5,791). The
+direct-gap label is defined only for materials with a gap (1,836). \rev{The
+refractive index is used for 1,124 of the 1,362 materials with a value (PBE gap of
+at least 0.5\,eV, Section~5 of the main text); the 238 left out include 28 with
+$n>6$, up to $n=25.9$ for a gap of 0.11\,eV.}
+
+\rev{\paragraph{Split.} The split is described in Section~5 of the main text;
+the 543 structures of the test set of Kumar et~al.\ that are not among the 605
+test structures are added to the training set.}
+
+\rev{\paragraph{Random splits.} To show how much a test score depends on the
+choice of the test set, the protocol was repeated on five random splits of all
+structures with the same sizes (605 test, 546 validation, the rest for
+training). For each split and property, LightGBM with the tuned
+hyper-parameters of the split above (not tuned again) was trained with
+the five seeds and early stopping on the validation set, and the test score was
+averaged over the seeds. Table~3 gives the mean and the standard deviation over
+the five splits, for all descriptors and, with the parameters of the top-ten
+models, for the ten most important descriptors of each property. The test set of
+the 605 structures gives a lower score than all five random test sets for
+$G$, $E$, $C_{12}$, $C_{44}$, the Debye temperature, the transverse sound
+velocity, both thermal conductivities and the formation and cohesive energies,
+and a higher one than all five for the band gap and the refractive index.}
+
+\paragraph{Comparison of Table~4.} For the comparison of Table~4 of the main text, LightGBM models
+were trained with the same protocol \rev{on the split and target values of Kumar
+et~al.\ (Section~5 of the main text); their Debye temperature is given for 4,903
+materials and equals the Materials Project value for all of them.} For the same comparison we trained MatTen (Wen et~al., Digital
+Discovery 3, 869, 2024) with its published code on the same split and target
+values, one model with a scalar output per target, with the Adam optimizer
+(learning rate 0.01, weight decay $10^{-5}$), batches of 32 structures, at most
+300 epochs with early stopping on the validation error (patience 150), and the
+checkpoint with the lowest validation error.
+
+\rev{\subsection{Training}}
+
+\paragraph{Training.} Inputs: the \rev{34 descriptors left after removing correlated ones (see Correlated descriptors below)}. Ridge and logistic regression: median
+imputation, standardization, penalty from $10^{-3}$ to $10^{3}$ (13 values)
+chosen on the validation set. Random forests: 500 trees, $\frac13$ of the
+features per split for regression and $\sqrt{n}$ for classification, median
+imputation. LightGBM: missing values handled natively; 50 Optuna TPE trials
+(sampler seed 0) over learning rate 0.01--0.1 (log), 7--127 leaves (log),
+minimum leaf size 5--100 (log), feature fraction 0.3--1, bagging fraction
+0.5--1 and $L_1$, $L_2$ penalties $10^{-8}$--10 (log); objective the squared
+error of the (transformed) target or the log-loss; early stopping after 200
+rounds without improvement on the validation set, at most 10,000 rounds.
+$\log_{10}$ was applied to the refractive index. \rev{Three LightGBM models with all descriptors, those of $C_{11}$, the Clarke
+conductivity and the formation energy, used more than 9,500 rounds on average, so
+a larger cap could improve them slightly. SHAP values are the exact tree
+contributions of LightGBM, averaged over the seeds; the ranking of the
+descriptors for Fig.~3 of the main text and for the top-ten models uses the
+training set, all other SHAP values the test set.}
+
+\begin{table}[htbp]
+\centering
+\caption{The \rev{20} descriptors that correlate with another one at
+$|\rho_s|\geq\rev{0.80}$ (training set), the descriptor kept in their group, their
+Spearman correlation with it, and the reason. $m_1$, $m_2$: first and second
+moments of the distance of the charge from its nearest nucleus; $t_i$:
+eigenvalues of the tensor of gradient directions $T$; FA: its fractional anisotropy; $\zeta$:
+non-radial gradient share (definitions in Section~\ref{si:defs}).}
+\label{tab:si_redundant_groups}
+\footnotesize
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{>{\raggedright\leavevmode}p{3.6cm}>{\raggedright\leavevmode}p{2.6cm}>{\raggedright\leavevmode}p{1.3cm}>{\raggedright\arraybackslash\leavevmode}p{6.6cm}}
 \toprule
-\texttt{CHGCAR} & grid & time & peak memory \\
+Dropped & Kept & $\rho_s$ & Reason \\
 \midrule
-FeNi$_3$, 6\,MB & $56^3$ & 0.7\,s & \rev{0.17}\,GB \\
-Al$_2$Te$_5$, 31\,MB & $64\times108\times128$ & 4.1\,s & \rev{0.38}\,GB \\
-SnBi$_2$Te$_4$, 350\,MB & $216^3$ & 54\,s & \rev{2.8}\,GB \\
+\csname @@input\endcsname tables/tab_si_redundant_groups.tex 
 \bottomrule
 \end{tabular}
-\end{center}
+\end{adjustbox}
+\end{table}
+
+\paragraph{Ten descriptors per property.} For each property, the \rev{34} descriptors
+were ranked by their mean absolute SHAP value in the five LightGBM models on the
+\emph{training} set, averaged over the seeds; the ten highest
+(Fig.~3 of the main text) were the only inputs of a second set of ridge, random
+forest and LightGBM models, trained and tuned exactly as above.
+
+\rev{\subsection{Correlated descriptors}}
+
+On the \rev{4,908} training structures, the
+Spearman correlation $\rho_s$ was computed between all pairs of the \rev{54}
+descriptors. Descriptors were clustered by complete linkage on $1-|\rho_s|$ with
+a threshold of \rev{0.20}, so that every pair in a cluster has $|\rho_s|\geq\rev{0.80}$;
+in each of the \rev{13} clusters with more than one member, \rev{one descriptor, usually
+the one} with the
+largest mean SHAP share over the 17 properties (training set, models on all 54) was kept and the
+other \rev{20} were dropped (Table~\ref{tab:si_redundant_groups} gives the reason for each choice). \rev{The remaining 34 are
+the inputs of all property models. Against models on all 54 descriptors, they change the test score by
+$-0.020$ to $+0.012$ (paired bootstrap of the test materials, 2,000 resamples,
+seed-averaged predictions); the 95\% interval excludes zero only for $G$
+($+0.012$), $E$ ($+0.005$) and $C_{44}$ ($-0.011$).}
+
+
+
+\rev{\subsection{Properties from predicted densities}}
+\label{si:mlprops}
+
+\rev{The scores of both routes on the 605 test structures (Fig.~5 of the main
+text) are the mean over the five seeds; the agreement between the routes is
+computed from the predictions averaged over the seeds.}
+
+\rev{For each property we computed the share of the mean absolute SHAP value of
+the model (DFT descriptors, mean over the seeds) that falls on the 9 of the 34
+descriptors with $\rho_s<0.95$ (Section~\ref{si:ml}). Over the 15 regression properties,
+the loss of $R^2$ from the DFT to the predicted descriptors tends to increase
+with this share (Spearman rank correlation 0.55). The same 9 descriptors account
+for 46 to 65\% of the difference between the two predictions, measured as the
+mean absolute change of each descriptor's SHAP value between the two routes.}
 
 
 \end{document}
