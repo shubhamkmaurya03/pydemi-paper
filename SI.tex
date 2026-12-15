@@ -348,17 +348,17 @@ added to the training set: 4,908 structures for training, 546 for validation and
 605 for testing.}
 
 \rev{\paragraph{Random splits.} To show how much a test score depends on the
-choice of the test set, the protocol was repeated on 40 random splits of all
+choice of the test set, the protocol was repeated on five random splits of all
 structures with the same sizes (605 test, 546 validation, the rest for
 training). For each split and property, LightGBM with the tuned
 hyper-parameters of the split above (not tuned again) was trained with
 the five seeds and early stopping on the validation set, and the test score was
 averaged over the seeds. Table~3 gives the mean and the standard deviation over
-the 40 splits, for all descriptors and, with the parameters of the top-ten
+the five splits, for all descriptors and, with the parameters of the top-ten
 models, for the ten most important descriptors of each property. The test set of
-the 605 structures gives a lower score than all 40 random test sets for
-$C_{44}$ and than 39 of them for $G$ and $E$, and a higher one than at least 32 of them for
-the band gap, metallicity and the refractive index.}
+the 605 structures gives a lower score than all five random test sets for
+$G$, $E$, $C_{12}$ and $C_{44}$, and a higher one than all five for
+the band gap and the refractive index.}
 
 \paragraph{Comparison of Table~4.} For the comparison of Table~4 of the main text, LightGBM models
 were also trained with the same protocol \rev{on the split of Kumar et~al.
