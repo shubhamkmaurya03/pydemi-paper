@@ -24,7 +24,7 @@
 \renewcommand{\floatpagefraction}{0.85}
 \setlength{\emergencystretch}{3em}
 
-\title{Pydemi: A Python Package for Interpretable Charge-Density Descriptors \texorpdfstring{\rev{for}}{for} Materials Property Prediction}
+\title{Pydemi: A Python Package for Interpretable Charge-Density Descriptors for Materials Property Prediction}
 \author{Shubham K Maurya}
 \affiliation{Department of Materials Science and Engineering, Indian Institute of Technology Kanpur, Kanpur, Uttar Pradesh 208016, India}
 \author{MD Faiz Akhtar}
@@ -43,12 +43,12 @@
 \end{tocentry}
 
 \begin{abstract}
-The electronic charge density from a density-functional theory (DFT) calculation contains the bonding information of a material, yet it is rarely used directly as input to machine-learning models of material properties. Learned density representations predict properties accurately but are difficult to interpret, whereas interpretable density analysis treats one structure at a time. We present pydemi, an open-source Python package that turns a VASP \texttt{CHGCAR} file into interpretable descriptors of bonding, structure, and site heterogeneity. Each descriptor is documented with its formula, units and range, and is invariant to supercells, rotations and origin shifts by whole grid steps. The package can also predict the density from the crystal structure alone with an included ChargE3Net model. It processed 6,059 inorganic crystals without a single failure, in a few seconds per structure. Gradient-boosted models trained on 34 descriptors predict 17 elastic, thermal, energetic, electronic and optical properties, with a mean test $R^2$ between 0.84 and 0.96 for the 15 regression properties and a ROC-AUC of 0.99 for metal/non-metal and 0.73 for direct/indirect band-gap classification, over five random splits. SHAP analysis of the property models identifies which descriptors drive each prediction, and the ten most important per property perform almost as well as all 34. For structures that neither model has seen, properties predicted from these predicted densities are nearly as accurate as those from DFT densities, so the self-consistent DFT calculation of the density is not needed. pydemi can be used from Python, from the command line or through a graphical interface.
+The electronic charge density from a density-functional theory (DFT) calculation contains the bonding information of a material, yet it is rarely used directly as input to machine-learning models of material properties. Learned density representations predict properties accurately but are difficult to interpret, whereas interpretable density analysis treats one structure at a time. We present pydemi, an open-source Python package that turns a VASP \texttt{CHGCAR} file into interpretable descriptors of bonding, structure, and site heterogeneity. Each descriptor is documented with its formula and units, and is invariant to supercells, rotations and origin shifts by whole grid steps. The package can also predict the density from the crystal structure alone with an included ChargE3Net model. It processed 6,059 inorganic crystals without a single failure, in a few seconds per structure. Gradient-boosted models trained on 25 descriptors predict 17 elastic, thermal, energetic, electronic and optical properties, with a mean test $R^2$ between 0.83 and 0.96 for the 15 regression properties and a ROC-AUC of 0.99 for metal/non-metal and 0.73 for direct/indirect band-gap classification, over five random splits. SHAP analysis of the property models identifies which descriptors drive each prediction, and the ten most important per property perform almost as well as all 25. For structures that neither model has seen, properties predicted from these predicted densities are nearly as accurate as those from DFT densities, so the self-consistent DFT calculation of the density is not needed. pydemi can be used from Python, from the command line or through a graphical interface.
 \end{abstract}
 
 \section{Introduction}
 \label{sec:intro}
-The electronic charge density $\rho(\mathbf{r})$ is the central quantity of density-functional theory (DFT): it determines the ground state and all of its properties~\cite{hohenberg1964}. It is also the most direct picture of chemical bonding that a calculation gives. It shows where electrons accumulate between atoms, how much charge passes from one atom to another and how localized the electrons are. The density can also be measured by X-ray diffraction, so the analysis methods developed for calculated densities are applied to experimental ones as well~\cite{bader1990,abramov1997,tsirelson2002}. Every plane-wave DFT calculation produces the density on a real-space grid, and the Materials Project distributes such densities for a large and continuously updated set of materials~\cite{jain2013,shen2022}. Large collections of charge densities therefore already exist, and more are computed every day.
+The electronic charge density $\rho(\mathbf{r})$ is the central quantity of density-functional theory (DFT): it determines the ground state and all of its properties~\cite{hohenberg1964}. It is also the most direct picture of chemical bonding that a calculation gives. It shows where electrons accumulate between atoms, how much charge passes from one atom to another and how localized the electrons are. Every plane-wave DFT calculation produces the density on a real-space grid, and the Materials Project distributes such densities for a large and continuously updated set of materials~\cite{jain2013,shen2022}. Large collections of charge densities therefore already exist.
 
 Over the past decade, machine learning (ML) has become a standard tool for
 predicting materials properties from such databases~\cite{butler2018,schmidt2019};
@@ -63,12 +63,12 @@ positions~\cite{bartok2013}, or as graphs from which neural networks learn their
 own features~\cite{xie2018,chen2019,choudhary2021,wen2024}. All of these start
 from the atoms, not from the electrons. The bonding that the density records is
 learned only indirectly, from the composition and the geometry, and the most
-accurate models are often the hardest to read. This matters because a materials scientist usually wants to know why
+accurate models are often the hardest to interpret. This matters because a materials scientist usually wants to know why
 a property takes its value, not only what the value is. When each input of a model
 has a physical meaning, the inputs that the model relies on can be compared with
 known physics, and they can suggest which feature of the bonding causes a
 trend~\cite{rudin2019}. Methods such as SHAP
-values~\rev{\cite{lundberg2017}} explain the predictions of any model, but an
+values~\cite{lundberg2017} explain the predictions of any model, but an
 explanation in terms of learned features or atom embeddings is still hard to
 relate to physics.
 
@@ -78,19 +78,19 @@ density on a voxel grid~\cite{kajita2017,zhao2020} or its compressed latent
 representation~\cite{kumar2026}, and persistent homology reduces it to Betti
 curves over density thresholds~\cite{szymanski2025}. These representations
 predict properties well, which shows that the density carries the information
-a property model needs. Their features, however, \rev{describe the density as a
-whole and do not correspond one by one to physical quantities}. Such models therefore share the difficulty of the graph networks: they
+a property model needs. Their features, however, describe the density as a
+whole and do not correspond one by one to physical quantities. Such models therefore share the difficulty of the graph networks: they
 show how well a property can be predicted, but not which feature of the bonding
 sets it. They also have to process the full grid of every structure, which makes
 training and prediction costly.
 
-The density has, however, long been analyzed without machine learning, and these analyses give quantities with a clear physical meaning. The quantum theory of atoms in molecules divides the density into one region per atom, which gives atomic charges and volumes, and describes each bond by the density at the point between the two atoms where it is lowest along the bond, which measures the strength and type of the bond~\cite{bader1990}. Hirshfeld partitioning assigns the density at each point to the atoms in proportion to how much each free atom would contribute there~\cite{hirshfeld1977}. The electron localization function~\cite{becke1990} shows where electrons are paired, and the non-covalent interaction index~\cite{johnson2010} shows where weak interactions occur. Each of these quantities has a clear meaning, and together they describe ionic, covalent and metallic bonding in terms that chemists and physicists share. They are computed by programs such as critic2~\cite{oterodelaroza2014} and the Bader code~\cite{henkelman2006}, which are designed to analyze a single structure in depth. Their output is a list whose length varies from structure to structure, with one entry per atom, bond, or critical point, and not a fixed-length vector that a property model can take. %The numerical choices behind the output, such as the grid, interpolation, and integration method, are left to the user. Applying these programs to thousands of structures in a way that yields the same answer for the same material is not what they were designed for.
+The density has, however, long been analyzed without machine learning, and these analyses give quantities with a clear physical meaning. The quantum theory of atoms in molecules divides the density into one region per atom, which gives atomic charges and volumes, and characterizes each bond by the density at its bond critical point~\cite{bader1990}. The electron localization function~\cite{becke1990} shows where electrons are paired, and the non-covalent interaction index~\cite{johnson2010} shows where weak interactions occur. Each of these quantities has a clear meaning, and together they describe ionic, covalent and metallic bonding in terms that chemists and physicists share. They are computed by programs such as critic2~\cite{oterodelaroza2014} and the Bader code~\cite{henkelman2006}, which are designed to analyze a single structure in depth. Their output is a list whose length varies from structure to structure, with one entry per atom, bond, or critical point, and not a fixed-length vector that a property model can take. %The numerical choices behind the output, such as the grid, interpolation, and integration method, are left to the user. Applying these programs to thousands of structures in a way that yields the same answer for the same material is not what they were designed for.
 
-\textcolor{red}{The aim of pydemi is not to replace these established methods or to introduce a new definition of chemical bonding. Instead, it provides a complementary representation that collects several physically motivated aspects of the charge density into a fixed-length descriptor vector for every crystal. These descriptors cover three related but distinct levels of information: (i) the distribution and spatial variation of charge around atoms and between them, (ii) the topology, anisotropy, and information content of the density over the periodic crystal, and (iii) the variation in local charge environments among crystallographically distinct sites. The descriptors are defined directly from the charge density and its spatial derivatives, with a consistent treatment of periodicity, numerical differentiation, and spatial partitioning. Thus, the main contribution is the systematic construction and validation of a physically interpretable, fixed-length representation of crystalline charge densities suitable for high-throughput analysis and materials property prediction. To our knowledge, existing tools do not provide this combination of physically motivated, fixed-length charge-density descriptors, together with a standardized and tested workflow for their high-throughput evaluation across crystalline materials.}
+The aim of pydemi is not to replace these methods or to introduce a new definition of chemical bonding, but to collect physically motivated quantities of the density into a fixed-length descriptor vector for every crystal, computed in the same way for thousands of structures. To our knowledge, no existing tool provides such descriptors together with a tested workflow for evaluating them across large sets of crystals.
 %This combination allows local and cell-wide density characteristics to be represented within the same framework.
-%Density analysis therefore gives interpretable quantities, but not in a form that a property model can use. A property model needs the same set of numbers for every material, computed in the same way, for thousands of materials and ideally also for materials without a DFT calculation, and it has to be shown that these numbers carry information about the properties. To our knowledge, no existing tool provides \rev{interpretable density descriptors in this form}, and pydemi was written to do so.
+%Density analysis therefore gives interpretable quantities, but not in a form that a property model can use. A property model needs the same set of numbers for every material, computed in the same way, for thousands of materials and ideally also for materials without a DFT calculation, and it has to be shown that these numbers carry information about the properties. To our knowledge, no existing tool provides interpretable density descriptors in this form, and pydemi was written to do so.
 
-Pydemi is a Python package that turns a VASP density into descriptors\rev{; this work uses 34 of them, none strongly correlated with another}.
+Pydemi is a Python package that turns a VASP density into 54 descriptors, of which this work uses 25.
 They describe how the charge is distributed around each nucleus and between the
 atoms, the shape of the density over the whole cell, and how much the atoms of a
 crystal differ from one another. The package addresses four points. (i) It needs
@@ -101,9 +101,9 @@ localization function, are therefore left out, since the density alone gives
 them only approximately~\cite{abramov1997,tsirelson2002}. (ii) It gives the same
 values for the same material. The grid handling, the derivatives and the
 division of the cell into atomic regions are fixed in the package and tested, so
-the values \rev{are the same for a cell, its supercell, a rotated copy and a copy
-shifted by whole grid steps} (Sections~\ref{sec:design} and~\ref{sec:descriptors}). (iii) It does not need a
-DFT calculation. Several models predict the density from the \rev{atomic}
+the values are the same for a cell, its supercell, a rotated copy and a copy
+shifted by whole grid steps (Sections~\ref{sec:design} and~\ref{sec:descriptors}). (iii) It does not need a
+DFT calculation. Several models predict the density from the atomic
 structure~\cite{chandrasekaran2019,grisafi2019,jorgensen2022,koker2024}; pydemi
 includes one of them, ChargE3Net~\cite{koker2024}, and we measure which
 descriptors stay accurate on predicted densities, since descriptors built from
@@ -126,8 +126,7 @@ the first data block, which is divided by the cell volume to give $\rho$ in
 e\,\AA$^{-3}$. Spin-polarized and non-collinear files are accepted, and their
 magnetization blocks are ignored. No other VASP file is needed.
 Because every VASP run writes a \texttt{CHGCAR}, pydemi can be applied to
-existing calculations without running VASP again, and every descriptor can be
-computed for every structure of a dataset. The density can also be predicted
+existing calculations without running VASP again. The density can also be predicted
 from a crystal structure by the included ChargE3Net model
 (Section~\ref{sec:ml}). Both routes give the same density grid
 (Fig.~\ref{fig:architecture}), so everything below applies to either.
@@ -135,20 +134,18 @@ from a crystal structure by the included ChargE3Net model
 \begin{figure}[!tp]
 \centering
 \includegraphics[width=\textwidth]{figures/fig_architecture.pdf}
-\caption{Architecture of pydemi, drawn for MgO. A DFT \texttt{CHGCAR} (left, top) and a crystal structure (CIF, POSCAR, or any format ASE reads) whose density is predicted by the included ChargE3Net model (left, bottom) give the same density grid $\rho(\mathbf{r})$, shown as the $1.5$~e\,\AA$^{-3}$ isosurface around O, the Mg atoms, and the density on one face of the cell. Inside pydemi (center box), the grid is held in the density object; the derived fields (gradient, Laplacian, Hartree potential $V_H$) and the atomic cells of the geometry pass are computed once per structure and cached on the structure; the descriptors then reduce them to single numbers. The radial bars show the percentiles for each MgO descriptor within the dataset, grouped by domain. The descriptors are used from Python, the command line, or the graphical interface (right, top: a screenshot, Fig.~\ref{fig:gui}), and the property models of Section~\ref{sec:properties} take them as input (right, bottom: test predictions of the bulk modulus).}
+\caption{Architecture of pydemi, drawn for MgO. A DFT \texttt{CHGCAR} (left, top) and a crystal structure (CIF, POSCAR, or any format ASE reads) whose density is predicted by the included ChargE3Net model (left, bottom) give the same density grid $\rho(\mathbf{r})$, shown as the $1.5$~e\,\AA$^{-3}$ isosurface around O, the Mg atoms, and the density on one face of the cell. Inside pydemi (center box), the derived fields (gradient, Laplacian, Hartree potential $V_H$) and the nearest atom of each grid point are computed once per structure and stored; the descriptors reduce them to single numbers. The radial bars show the percentile of each MgO descriptor within the dataset, grouped by domain. The descriptors are used from Python, the command line or the graphical interface (right, top; Fig.~\ref{fig:gui}) and are the input of the property models of Section~\ref{sec:properties} (right, bottom: test predictions of the bulk modulus).}
 \label{fig:architecture}
 \end{figure}
 
 From the density grid, pydemi first computes the fields and the geometry that
-the descriptors need, each only once per structure. A derived quantity, such as
-the gradient, the Hartree potential or the nearest atom of each grid point, is
-stored the first time a descriptor needs it and reused by every later
-descriptor. It is stored together with the settings it was computed with, such
-as the derivative method or the region radii; if these settings change, it is
-computed again.
+the descriptors need, such as the gradient, the Hartree potential and the
+nearest atom of each grid point. Each is computed once per structure, stored
+with the settings it was computed with, and reused by every descriptor that
+needs it.
 
-Several descriptors need the gradient and the Laplacian of the density, and two
-need the Hartree potential of the electrons. The density is stored on a grid
+Several descriptors need the gradient and the Laplacian of the density, and the
+interstitial potential minimum needs the Hartree potential of the electrons. The density is stored on a grid
 that runs along the three cell vectors, so pydemi takes derivatives along these
 grid directions and converts them to Cartesian ones with the reciprocal lattice
 vectors. When the cell vectors are not at right angles, as in hexagonal,
@@ -185,17 +182,13 @@ $d/(R_A+R_B)$, where $R_A$ and $R_B$ are the covalent radii of the two atoms;
 $a$ and $b$ are the 1st and 99th percentiles of this ratio over all atoms. The
 core spheres of two bonded atoms therefore almost never overlap, and almost no
 bond passes through the interstitial region. The regions scale with the size of
-the atoms, and \texttt{pydemi sweep} shows how the descriptors change with $a$
-and $b$ (Section~\ref{sec:software}).
+the atoms.
 
 The site descriptors are computed for each atom, so each grid point must also
 be assigned to an atom. For the bond-region charge of an atom, a bond-region
 point belongs to the atom with the smallest $r/R_i$, where $r$ is the distance
 of the point from nucleus $i$. The bond charges of the atoms then add up to that
-of the cell. For $m_1$ and $\zeta$, a point belongs to its nearest nucleus. The
-fuzzy cells of Becke~\cite{becke1988}, which share points smoothly between
-neighbouring atoms, are available as an alternative. All results in this work
-use the nearest nucleus.
+of the cell. For $m_1$ and $\zeta$, a point belongs to its nearest nucleus.
 
 Each descriptor is a short Python function that takes the density and returns
 one number. All descriptors are kept in one list, the registry, together with a
@@ -203,7 +196,7 @@ record of each: its name, domain, units, range of values and references, the
 stored quantities it needs, and the cases in which it is undefined. In such a
 case, for example a uniform density, it returns a documented value and sets a
 flag in the output instead of returning an empty value. The output columns,
-which always appear in the same order, the descriptor catalogue and the
+which always appear in the same order, the descriptor catalog and the
 invariance tests of Section~\ref{sec:software} are all built from this list.
 Each output row also records where its density came from: a \texttt{CHGCAR} or
 the ChargE3Net model.
@@ -222,28 +215,33 @@ Section~S1 of the Supporting Information gives the number of structures in each
 class.
 
 % ==========================================================================
-\section{Results and Discussions}
+\section{Descriptors}
 \label{sec:descriptors}
 
-\subsection{The Descriptors}
+\subsection{Descriptors from a DFT-calculated density}
+
 %Below, $k$ runs over the grid points and $r_k$ is the distance from grid point $k$ to its nearest nucleus.
-\rev{pydemi computes 54 descriptors in three groups. Twenty of them correlate
-strongly with another descriptor ($|\rho_s|\geq0.80$ on the training set) and
-add little information; of each such group one descriptor is kept, usually the
-one most important for the property models (Section~S5.3 of the Supporting
-Information). Tables~\ref{tab:families} and~\ref{tab:families2} list the 34 that
-remain, which are used in the rest of this work, and Section~S2 of the
-Supporting Information defines all 54, including two measures taken from other fields, the fractional anisotropy of a tensor~\cite{basser1996} and the statistical complexity of L\'opez-Ruiz, Mancini and Calbet~\cite{lopezruiz1995}. The bonding descriptors describe the
-charge around the atoms and in the bonds, the structural descriptors the
-density of the whole cell, and the site-heterogeneity descriptors how much the
-atoms of one crystal differ. The last group matters because two materials can
-have similar average densities and still differ in how the surroundings of
-their atoms vary.}
+Pydemi computes 54 descriptors in three groups. The bonding descriptors
+describe the charge around the atoms and in the bonds, the structural
+descriptors the density of the whole cell, and the site-heterogeneity
+descriptors how much the atoms of one crystal differ; the last group matters
+because two materials can have similar average densities and still differ in
+how the surroundings of their atoms vary. Section~S2 of the Supporting
+Information defines all 54, including two measures taken from other fields, the
+fractional anisotropy of a tensor~\cite{basser1996} and the statistical
+complexity of L\'opez-Ruiz, Mancini and Calbet~\cite{lopezruiz1995}. Twenty of
+the 54 correlate strongly with another descriptor ($|\rho_s|\geq0.80$ on the
+training set); of each such group one is kept, usually the one most important
+for the property models (Section~S5.3 of the Supporting Information). Of the 34
+that remain, we keep the 25 that are among the ten most important descriptors
+of at least one property in models trained on the 34 (SHAP values on the
+training set; Section~\ref{sec:properties}). Tables~\ref{tab:families}
+and~\ref{tab:families2} list these 25, which are used in the rest of this work.
 
 \begin{table}[!tp]
 \centering
-\caption{\rev{The 15 bonding descriptors used in this work}, with a descriptive name and
-the name used in the package. Core, \rev{bond region} and interstitial region
+\caption{The 13 bonding descriptors used in this work, with a descriptive name and
+the name used in the package. Core, bond region and interstitial region
 as defined in Section~\ref{sec:design}. The signed NCI density is given in
 atomic units, as is usual for this quantity. Formulas
 in Section~S2 of the Supporting Information, ranges and references in the
@@ -256,21 +254,19 @@ reference document of the package.}
 \toprule
 No. & Name & Name in pydemi & Definition\\
 \midrule
-1. & Mean squared charge distance (\AA$^2$) & \texttt{m2} & Mean squared distance of the charge from its nearest nucleus \\
+1. & Mean squared charge distance (\AA$^2$) & \texttt{m2} & mean squared distance of the charge from its nearest nucleus \\
 2. & Charge-distance variance (\AA$^2$) & \texttt{sigma\_r2} & variance of the distance of the charge from its nearest nucleus \\
-3. & Bond-region charge fraction & \texttt{f\_bond} & fraction of the charge in the \rev{bond region} \\
+3. & Bond-region charge fraction & \texttt{f\_bond} & fraction of the charge in the bond region \\
 4. & Interstitial charge fraction & \texttt{f\_int} & fraction of the charge in the interstitial region \\
-5. & Non-radial gradient share & \texttt{zeta} & non-radial share of the density gradient (0 for spherical atoms) \\
-6. & Negative-Laplacian volume fraction & \texttt{lnf} & volume fraction with negative Laplacian (charge concentrated) \\
-7. & Negative-Laplacian charge fraction & \texttt{lnf\_charge\_weighted} & fraction of the charge where the Laplacian is negative \\
-8. & Valence Laplacian concentration & \texttt{lap\_concentration\_valence} & share of the absolute Laplacian outside the cores where it is negative \\
-9. & Mean bond ellipticity & \texttt{ellip\_bond\_bounded\_avg} & mean bounded bond ellipticity\rev{~\cite{bader1983}} in the \rev{bond region}: 0 cylindrical, 1 flat \\
-10. & Non-covalent interaction (NCI) volume fraction & \texttt{f\_NCI} & volume fraction of the NCI region (low density, low gradient) \\
-11. & Signed NCI density (e\,bohr$^{-3}$) & \texttt{sign\_lambda2\_rho\_mean} & signed mean density of the NCI region (negative where attractive) \\
-12. & Site potential spread (eV) & \texttt{V\_spread} & standard deviation of the electronic Hartree potential at the atoms \\
-13. & Interstitial potential minimum (eV) & \texttt{V\_int\_min} & lowest electronic Hartree potential in the interstitial region \\
-14. & Mean bond-midpoint density (e\,\AA$^{-3}$) & \texttt{rho\_mid\_mean} & mean density at the bond midpoints \\
-15. & Bond-midpoint density spread (e\,\AA$^{-3}$) & \texttt{rho\_mid\_std} & standard deviation of the density at the bond midpoints \\
+5. & Negative-Laplacian volume fraction & \texttt{lnf} & volume fraction with negative Laplacian (charge concentrated) \\
+6. & Negative-Laplacian charge fraction & \texttt{lnf\_charge\_weighted} & fraction of the charge where the Laplacian is negative \\
+7. & Valence Laplacian concentration & \texttt{lap\_concentration\_valence} & share of the absolute Laplacian outside the cores where it is negative \\
+8. & Mean bond ellipticity & \texttt{ellip\_bond\_bounded\_avg} & mean bounded bond ellipticity~\cite{bader1983} in the bond region: 0 cylindrical, 1 flat \\
+9. & Non-covalent interaction (NCI) volume fraction & \texttt{f\_NCI} & volume fraction of the NCI region (low density, low gradient) \\
+10. & Signed NCI density (e\,bohr$^{-3}$) & \texttt{sign\_lambda2\_rho\_mean} & signed mean density of the NCI region (negative where attractive) \\
+11. & Interstitial potential minimum (eV) & \texttt{V\_int\_min} & lowest electronic Hartree potential in the interstitial region \\
+12. & Mean bond-midpoint density (e\,\AA$^{-3}$) & \texttt{rho\_mid\_mean} & mean density at the bond midpoints \\
+13. & Bond-midpoint density spread (e\,\AA$^{-3}$) & \texttt{rho\_mid\_std} & standard deviation of the density at the bond midpoints \\
 \bottomrule
 \end{tabular}
 \end{adjustbox}
@@ -278,7 +274,7 @@ No. & Name & Name in pydemi & Definition\\
 
 \begin{table}[!tp]
 \centering
-\caption{\rev{The 11 structural and 8 site-heterogeneity descriptors used in this work},
+\caption{The 7 structural and 5 site-heterogeneity descriptors used in this work,
 as in Table~\ref{tab:families}. Density shape: the density divided by the
 number of electrons.}
 \label{tab:families2}
@@ -289,37 +285,29 @@ number of electrons.}
 \toprule
 No. & Name & Name in pydemi & Definition\\
 \midrule
-\multicolumn{4}{@{}l}{\emph{Structural (\rev{11})}} \\
-16--17. & Percolation densities \rev{(e\,\AA$^{-3}$)} & \texttt{rho\_perc\_b}, \texttt{\_c} & highest density level still connected across the cell along $\mathbf b$, $\mathbf c$ \\
-18. & Percolation anisotropy & \texttt{perc\_anisotropy} & spread of the three percolation levels relative to their mean \\
-19. & Density maxima per volume \rev{(\AA$^{-3}$)} & \texttt{n\_max} & number of local maxima of the density per volume \\
-20. & Density minima per volume \rev{(\AA$^{-3}$)} & \texttt{n\_min} & number of local minima of the density per volume \\
-21. & Non-nuclear-maximum charge & \texttt{Q\_NNM} & fraction of the charge in the basins of density maxima \rev{outside every core sphere} \\
-22. & Minimum density \rev{(e\,\AA$^{-3}$)} & \texttt{rho\_min} & lowest density in the cell \\
-23. & Mean interstitial density \rev{(e\,\AA$^{-3}$)} & \texttt{rho\_int\_mean} & mean density in the interstitial region \\
-24--25. & Gradient-direction eigenvalues & \texttt{T\_eigenvalues\_t1}, \texttt{\_t2} & smallest and middle eigenvalue of the tensor of gradient directions; all $\tfrac13$ if isotropic \\
-26. & Shannon entropy & \texttt{shannon\_entropy} & Shannon entropy\rev{~\cite{shannon1948}} of the density shape; 0 for a uniform density \\
+\multicolumn{4}{@{}l}{\emph{Structural (7)}} \\
+14--15. & Percolation densities (e\,\AA$^{-3}$) & \texttt{rho\_perc\_b}, \texttt{\_c} & highest density level still connected across the cell along $\mathbf b$, $\mathbf c$ \\
+16. & Percolation anisotropy & \texttt{perc\_anisotropy} & spread of the three percolation levels relative to their mean \\
+17. & Minimum density (e\,\AA$^{-3}$) & \texttt{rho\_min} & lowest density in the cell \\
+18. & Mean interstitial density (e\,\AA$^{-3}$) & \texttt{rho\_int\_mean} & mean density in the interstitial region \\
+19. & Gradient-direction eigenvalue & \texttt{T\_eigenvalues\_t1} & smallest eigenvalue of the tensor of gradient directions; $\tfrac13$ if isotropic \\
+20. & Shannon entropy & \texttt{shannon\_entropy} & Shannon entropy~\cite{shannon1948} of the density shape; 0 for a uniform density \\
 \addlinespace
-\multicolumn{4}{@{}l}{\emph{Site heterogeneity (\rev{8}): from the \texttt{m1}, \texttt{f\_bond} or \texttt{zeta} of each atom, computed in its own atomic region}} \\
-27. & Site spread of charge distance (\AA) & \texttt{m1\_site\_std} & standard deviation of \texttt{m1} over the atoms \\
-28. & Site maximum of charge distance (\AA) & \texttt{m1\_site\_max} & largest \texttt{m1} over the atoms \\
-29. & Site range of bond-region fraction & \texttt{f\_bond\_site\_range} & largest minus smallest \texttt{f\_bond} over the atoms \\
-30. & Site maximum of bond-region fraction & \texttt{f\_bond\_site\_max} & largest \texttt{f\_bond} over the atoms \\
-31. & Site minimum of bond-region fraction & \texttt{f\_bond\_site\_min} & smallest \texttt{f\_bond} over the atoms \\
-32. & Site range of non-radial share & \texttt{zeta\_site\_range} & largest minus smallest \texttt{zeta} over the atoms \\
-33. & Site minimum of non-radial share & \texttt{zeta\_site\_min} & smallest \texttt{zeta} over the atoms \\
-34. & Within-element variance of non-radial share & \texttt{zeta\_within\_element\_var} & part of the variance of \texttt{zeta} from differences within each element \\
+\multicolumn{4}{@{}l}{\emph{Site heterogeneity (5): from the \texttt{m1}, \texttt{f\_bond} or \texttt{zeta} of each atom, computed in its own atomic region}} \\
+21. & Site maximum of charge distance (\AA) & \texttt{m1\_site\_max} & largest \texttt{m1} over the atoms \\
+22. & Site minimum of bond-region fraction & \texttt{f\_bond\_site\_min} & smallest \texttt{f\_bond} over the atoms \\
+23. & Site range of non-radial share & \texttt{zeta\_site\_range} & largest minus smallest \texttt{zeta} over the atoms \\
+24. & Site minimum of non-radial share & \texttt{zeta\_site\_min} & smallest \texttt{zeta} over the atoms \\
+25. & Within-element variance of non-radial share & \texttt{zeta\_within\_element\_var} & part of the variance of \texttt{zeta} from differences within each element \\
 \bottomrule
 \end{tabular}
 \end{adjustbox}
 \end{table}
 
-\rev{The mean squared distance of the charge from its nearest nucleus, the variance
+The mean squared distance of the charge from its nearest nucleus, the variance
 of this distance and the fractions of the charge in the bond and interstitial
 regions describe how far the charge spreads from the atoms; a large interstitial
-fraction points to delocalized charge. The non-radial gradient share $\zeta$ is
-zero for spherical, non-overlapping atoms and grows when charge is drawn into
-bonds. The three Laplacian descriptors locate where charge is concentrated
+fraction points to delocalized charge. The three Laplacian descriptors locate where charge is concentrated
 ($\nabla^2\rho<0$). The valence Laplacian concentration counts only points
 outside the atomic cores: over a periodic cell the regions of concentration and
 depletion cancel exactly, so over the whole cell this share would be $\tfrac12$
@@ -329,113 +317,88 @@ form $1-\lambda_2/\lambda_1$, with $\lambda_1\le\lambda_2<0$ the two negative
 curvatures of the density, which unlike the usual ellipticity
 $\lambda_1/\lambda_2-1$~\cite{bader1983} cannot become infinite, and average it
 over the bond region. The non-covalent interaction (NCI) descriptors pick out the
-low-density, low-gradient regions of weak interactions~\cite{johnson2010}. Two
-descriptors use the electronic Hartree potential: its spread over the atoms and
-its lowest value in the interstitial region. The last two give the mean and the
-spread of the density at the bond midpoints.}
+low-density, low-gradient regions of weak interactions~\cite{johnson2010}.
 
-\rev{The percolation level along a cell vector is the highest density at which the
+The percolation level along a cell vector is the highest density at which the
 region of higher density still forms an unbroken path through the crystal in
 that direction; it is high for metals and close to zero for ionic solids. The
 percolation anisotropy compares the levels along the three vectors. The other
-structural descriptors count the maxima and minima of the density, give the
-charge around its maxima away from the nuclei, and measure its lowest value, its
-mean value in the interstitial region, its directionality (the eigenvalues of
-the tensor of gradient directions) and how evenly it is spread over the cell
-(the Shannon entropy).}
+structural descriptors measure the lowest value of the density, its mean value
+in the interstitial region, its directionality (the smallest eigenvalue of the
+tensor of gradient directions) and how evenly it is spread over the cell
+(the Shannon entropy).
 
-\rev{For the site-heterogeneity descriptors, each atom is given the mean distance
-of its charge from the nucleus ($m_1$), its bond-region fraction ($f_{bond}$) and
-its $\zeta$, computed in its own atomic region, and the spread, range, maximum or
-minimum of these values over the atoms is reported. The within-element variance
+For the site-heterogeneity descriptors, each atom is given the mean distance
+of its charge from the nucleus ($m_1$), its bond-region fraction ($f_\mathrm{bond}$) and
+its non-radial gradient share $\zeta$, which is zero for spherical, non-overlapping
+atoms and grows when charge is drawn into bonds, all computed in its own atomic
+region, and the range, maximum or minimum of these values over the atoms is reported. The within-element variance
 of $\zeta$ is the part of its variance that comes from atoms of the same element
-in different surroundings.}
+in different surroundings.
 
-A descriptor must stay the same when the crystal is described
-differently. The same material can be written down in many ways, and a
-descriptor must not depend on the choice. We tested this on the density of a
-low-symmetry crystal from our dataset, triclinic CuAuF$_5$. Every descriptor
-was computed four times, for the original cell, for a cell eight times larger,
-for the cell with its origin moved by a whole number of grid steps, and for the
-cell rotated in space. All four gave the same value for \rev{every} descriptor.
-\rev{With the cell vectors relabelled, only the
+A descriptor must not depend on how the crystal is written down. We tested
+this on the density of a low-symmetry crystal from our dataset, triclinic
+CuAuF$_5$. Every descriptor was computed for the original cell, its
+$2\times2\times2$ supercell, the cell with its origin moved by a whole number of
+grid steps and the cell rotated in space. For every descriptor the four values
+agree to round-off (largest relative difference $1.4\times10^{-12}$; the invariance tests of
+the package are described in Section~S3 of the Supporting Information).
+With the cell vectors relabelled, only the
 percolation levels changed. They depend on the choice of cell vectors, because each is defined
 along one of them: exchanging two vectors exchanges their values, while the
-percolation anisotropy stays the same.}
+percolation anisotropy stays the same.
 
 % ==========================================================================
-\section{Descriptors from a predicted density}
+\subsection{Descriptors from a predicted density}
 \label{sec:ml}
 
-pydemi includes ChargE3Net~\cite{koker2024}, a neural network that predicts the
-electron density of a crystal from its atomic structure alone. Its authors
-released the network together with weights trained on the charge densities of
-the Materials Project~\cite{shen2022}. \rev{A predicted density can be compared
-with a DFT density, or used in its place, only if both stand for the same
-calculation settings, the PAW potentials included. For some elements the
-Materials Project used other PAW potentials than our dataset, with a different
-number of valence electrons. We therefore} took the released network as the starting point and trained it
-further on the densities of our dataset (fine-tuning), with 5,152 structures for
-training, 302 for validation and 605 for testing. This gave a lower error than
-the same network trained from scratch on our data alone (Section~S4 of the
-Supporting Information). The fine-tuned model is included in pydemi and covers
+A DFT density is not always available. Pydemi therefore includes
+ChargE3Net~\cite{koker2024}, a neural network that predicts the electron
+density of a crystal from its atomic structure alone. Its authors released
+weights trained on the densities of the Materials Project~\cite{shen2022}, but
+for some elements the Materials Project used other PAW potentials than our
+dataset, with a different number of valence electrons, and a predicted density
+can stand in for a DFT density only if both refer to the same potentials. We
+therefore fine-tuned the released network on the densities of our dataset
+(5,152 structures for training, 302 for validation and 605 for testing), which
+gave a lower error than training it from scratch. The fine-tuned model covers
 87 elements, every element from hydrogen to plutonium except Kr, Xe, Po, At, Rn,
-Fr and Ra.
-
-Given only a crystal structure, pydemi predicts the density on the grid that
-VASP itself would choose for that cell with a 500\,eV energy cutoff, and scales
-it so that it holds exactly the valence electrons of the atoms in the cell. The
-result has the same form as a \texttt{CHGCAR} written by a DFT calculation, so
-all descriptors are computed from it in the same way, with no change to the
-analysis. Its cost grows with the number of atoms and grid points, and a GPU is
-used when one is available. Technical details are given in Section~S4 of the Supporting Information.
+Fr and Ra. Pydemi predicts the density on the grid that VASP would choose for
+the cell with a 500\,eV cutoff and scales it to hold exactly the valence
+electrons of the atoms; the result has the same form as a \texttt{CHGCAR}, so
+all descriptors are computed from it in the same way. Training and accuracy
+details are given in Section~S4 of the Supporting Information.
 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.62\linewidth]{figures/fig_ml.pdf}
-\caption{Descriptors from predicted densities: the descriptors of the \rev{605} test
-structures of the density model, computed from the DFT and from the ChargE3Net
-density, grouped by domain\rev{, for the 34 descriptors of Tables~\ref{tab:families} and~\ref{tab:families2}}. \rev{How well the predicted density preserves the
-ranking of the structures by each descriptor:} Spearman rank correlation $\rho_s$ between the two
-sets of values (\rev{axis from 0.5 to 1; dotted lines at 0.95 and 0.99}\rev{; bars coloured by domain, as the labels}). \rev{$\rho_s\geq0.99$ for 22
-descriptors, $0.95\leq\rho_s<0.99$ for 3 and $\rho_s<0.95$ for 9.} \rev{Parity plots of the 34
-descriptors are given in Figs.~S1 and S2 of the Supporting Information.}}
+\caption{Descriptors from predicted densities. Spearman rank correlation $\rho_s$ between the values of each of the 25 descriptors computed from the DFT and from the ChargE3Net density of the 605 test structures of the density model, grouped and coloured by domain (dotted lines at 0.95 and 0.99). Parity plots are given in Figs.~S1 and S2 of the Supporting Information.}
 \label{fig:ml}
 \end{figure}
 
-The predicted densities are close to the DFT ones. For half of the 605
-test structures, the difference between the predicted and the DFT density, taken
-point by point and added up over the whole grid, is below 0.6\% of the total
-charge. It
-is somewhat larger for crystals with lanthanides or actinides. The question for
-pydemi is whether such small differences change the descriptors. We
-therefore computed each descriptor from both densities for the 605 test
-materials and \rev{checked}
-whether the descriptor sorts the materials in the same order from both
-densities, using the Spearman rank correlation $\rho_s$, which is 1 when the two
-orders are identical and becomes smaller as more materials change places. This
-matters because a property model learns how a property changes from one material
-to another, and a descriptor that mixes up the order of the materials would
-mislead it. \rev{Parity plots of all 34 descriptors are given in Figs.~S1 and S2 of
-the Supporting Information.} For \rev{25 of the 34} descriptors, $\rho_s$
-is at least 0.95, and for \rev{22} of them at least 0.99. These \rev{25} are all \rev{8} heterogeneity descriptors, \rev{12} of the \rev{15}
-bonding descriptors and \rev{5} of the \rev{11} structural descriptors (Fig.~\ref{fig:ml}). The other \rev{9} fall into four groups, each with a
-clear reason. The counts of maxima and minima of the density change because the
-prediction adds or removes tiny bumps in flat regions far from the atoms,
-without changing the density noticeably. The charge of non-nuclear
-maxima is zero in both densities for most structures, so its ranking is
-decided by a few materials. The bounded bond ellipticity\rev{, the valence Laplacian concentration} and the volume
+The predicted densities are close to the DFT ones: over the 605 test
+structures, the median difference, summed point by point over the grid, is
+0.6\% of the total charge, and it is somewhat larger for crystals with
+lanthanides or actinides. The question is whether such small differences change
+the descriptors. A property model learns how a property changes from one
+material to another, so what matters is whether a descriptor sorts the
+materials in the same order from both densities. We measure this with the
+Spearman rank correlation $\rho_s$, which is 1 when the two orders are identical
+and becomes smaller as more materials change places.
+
+For 20 of the 25 descriptors, $\rho_s$
+is at least 0.95, and for 17 of them at least 0.99. These 20 are all 5 heterogeneity descriptors, 10 of the 13
+bonding descriptors and 5 of the 7 structural descriptors (Fig.~\ref{fig:ml}). The other 5 fall into two groups, each with a
+clear reason. The bounded bond ellipticity, the valence Laplacian concentration and the volume
 fraction of negative Laplacian use second derivatives of the density in
 low-density regions, and derivatives magnify the small errors of the
-prediction. The last group are \rev{three} anisotropy measures, namely the \rev{two smaller} eigenvalues
+prediction. The other two are anisotropy measures, namely the smallest eigenvalue
 of the tensor of gradient directions and the percolation
 anisotropy. They are predicted accurately, but many materials share almost the
 same value (every cubic crystal, for instance, is isotropic), so tiny
-differences reorder them. When
-the density is predicted, the \rev{25} can therefore be used as they are, and the
-other \rev{9} with care. For these \rev{9}, the value from a predicted density
-should not be used to rank or compare individual materials; where a DFT
-density exists, its value should be used instead.
+differences reorder them. When the density is predicted, the 20 can be used as they are; for the other
+5, the value from a DFT density should be preferred where one exists, in
+particular to rank or compare individual materials.
 
 % ==========================================================================
 \section{Property prediction}
@@ -449,20 +412,20 @@ elastic constants $C_{11}$, $C_{12}$ and $C_{44}$~\cite{dejong2015}; the Debye
 temperature, the two sound velocities and the minimum thermal conductivities
 in the Clarke and Cahill models~\cite{clarke2003,cahill1992}; the formation and
 cohesive energies; the PBE band gap, whether a material is a metal and whether
-its gap is direct; and the refractive index\rev{, $n=\sqrt{\varepsilon_\infty}$ from the
+its gap is direct; and the refractive index, $n=\sqrt{\varepsilon_\infty}$ from the
 electronic dielectric constant computed with density-functional perturbation
-theory}~\cite{petousis2017}. \rev{Because $\varepsilon_\infty$ grows without bound as
+theory~\cite{petousis2017}. Because $\varepsilon_\infty$ grows without bound as
 the gap closes and is not defined for a metal, the refractive index was used only
-for the 1,124 materials with a PBE gap of at least 0.5\,eV.} \rev{The test set is
-the 605 test structures of the density model (Section~\ref{sec:ml}), so that the
-property models are tested on structures that neither they nor the density model
-have seen, with the DFT and with the predicted density alike. The other
-structures keep their place in the split that comes with the
-dataset~\cite{kumar2026}, and those of its test set are added to the training
-set: 4,908 structures for training, 546 for validation and 605 for testing.} A
-material without a value for a property is left out for that property only.
+for the 1,124 materials with a PBE gap of at least 0.5\,eV. The test set is the 605 test structures of the density model
+(Section~\ref{sec:ml}), so that the property models are tested on structures
+that neither they nor the density model have seen, with the DFT and with the
+predicted density alike. The remaining structures are divided as in the split of
+the dataset~\cite{kumar2026}, with its own test structures moved into the
+training set: 4,908 structures for training, 546 for validation and 605 for
+testing. A material without a value for a property is left out for that
+property only.
 
-For each property we trained three kinds of models on the \rev{34} descriptors: a linear model, a random forest~\rev{\cite{breiman2001,pedregosa2011}}
+For each property we trained three kinds of models on the 25 descriptors: a linear model, a random forest~\cite{breiman2001,pedregosa2011}
 and gradient-boosted trees (LightGBM~\cite{ke2017}). The settings of LightGBM
 were tuned automatically on the validation set~\cite{akiba2019}, and the test
 set was used only once, for the final scores. Each random forest and LightGBM
@@ -471,35 +434,33 @@ descriptors the models rely on, we used SHAP values~\cite{lundberg2020}, which
 split each prediction into the contributions of the individual descriptors. We
 also retrained every model on only the ten most important descriptors of its
 property, chosen on the training set. All details are given in
-Section~S5.2 of the Supporting Information. LightGBM was the most accurate of the
-three models for \rev{all 17 properties, for the direct gap only narrowly ahead of
-the random forest}. Its test scores are
-given in Table~\ref{tab:properties} and Fig.~\ref{fig:properties}.
+Section~S5.2 of the Supporting Information. LightGBM was the most accurate of the three models for 16 of the 17
+properties; for the direct gap the random forest was slightly better (ROC-AUC
+0.74 against 0.72). To show how much a score depends on the choice of test set,
+the LightGBM models were also trained and tested on five random splits of the
+same sizes; Table~\ref{tab:properties} and Fig.~\ref{fig:properties} give the
+mean over these splits.
 
 \begin{figure}[!tp]
 \centering
 \includegraphics[width=\linewidth]{figures/fig_top10.pdf}
 \caption{The ten most important descriptors of each property, ranked by their
-mean absolute SHAP value in the LightGBM model with all \rev{34} descriptors on the training
+mean absolute SHAP value in the LightGBM model with all 25 descriptors on the training
 set. A dot marks a descriptor that is among the ten of a property; its area is
 the descriptor's share of the mean absolute SHAP value and its colour the
-domain. Only the \rev{25} descriptors that are among the ten for at least one property
+domain. Only the 24 descriptors that are among the ten for at least one property
 are shown, ordered by the number of properties for which they are among the ten.}
 \label{fig:top10}
 \end{figure}
 
 \begin{table}[htbp]
 \centering
-\caption{Test scores of tuned LightGBM models on the pydemi descriptors: $R^2$,
-or ROC-AUC for the two classifications, with all \rev{34} descriptors and\rev{, in brackets,} with the ten most important
-descriptors of each property\rev{; mean $\pm$ standard deviation over five random
-splits of the structures (each score itself the mean over five seeds; Section~S5.1 of
-the Supporting Information)}. MAE: mean absolute error\rev{, mean over the splits, with the ten descriptors in brackets}. $n$: training and test materials \rev{of a split}.}
+\caption{Test scores of LightGBM on the 25 pydemi descriptors and, in brackets, on the ten most important descriptors of each property: $R^2$, or ROC-AUC for the two classifications, as mean $\pm$ standard deviation over five random splits, and the mean absolute error (MAE) as mean over the splits. Each score is the mean over five seeds (Section~S5.1 of the Supporting Information). $n$: training and test materials of a split.}
 \label{tab:properties}
 \begin{adjustbox}{width=\textwidth}
 \begin{tabular}{lrrcr}
 \toprule
-Property \rev{(unit)} & $n_{train}$ & $n_{test}$ & \rev{$R^2$ accuracy (only 10 descriptors)} & \rev{MAE (only 10 descriptors)} \\
+Property (unit) & $n_{train}$ & $n_{test}$ & $R^2$ or ROC-AUC (ten descriptors) & MAE (ten descriptors) \\
 \midrule
 \csname @@input\endcsname tables/tab_properties.tex
 \bottomrule
@@ -510,34 +471,33 @@ Property \rev{(unit)} & $n_{train}$ & $n_{test}$ & \rev{$R^2$ accuracy (only 10 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\textwidth]{figures/fig_properties.pdf}
-\caption{Test scores of LightGBM with all descriptors and with the ten most
-important descriptors of each property: $R^2$, or ROC-AUC for metallicity and the
-direct gap, in per cent; \rev{mean over the five random splits of
-Table~\ref{tab:properties}, error bars one standard deviation}.}
+\caption{Test scores of LightGBM with all 25 descriptors and with the ten most important descriptors of each property: $R^2$, or ROC-AUC for metallicity and the direct gap, in per cent; mean over the five random splits of Table~\ref{tab:properties}, error bars one standard deviation.}
 \label{fig:properties}
 \end{figure}
 
 \subsection{Results and interpretation}
 With the descriptors alone, LightGBM predicts every regression property
-with a test $R^2$ between \rev{0.84 and 0.96}
-(Table~\ref{tab:properties}, Fig.~\ref{fig:properties}). \rev{Because a score on
+with a test $R^2$ between 0.83 and 0.96
+(Table~\ref{tab:properties}, Fig.~\ref{fig:properties}). Because a score on
 one test set also depends on which materials it contains, the scores are the mean
 over five random splits; their standard deviation is 0.005 to 0.03. The band gap
-($R^2$ 0.84), the elastic constants $C_{12}$ and $C_{44}$ and the transverse sound
-velocity (0.87) are the hardest regressions.}
+($R^2$ 0.83), the elastic constants $C_{12}$ and $C_{44}$ and the transverse sound
+velocity (0.86 to 0.87) are the hardest regressions.
 Metallicity is classified with a
-ROC-AUC of \rev{0.99} \rev{(70\% of the materials are metals)}. \rev{The direct
-gap, defined only for materials with a gap,} is classified with \rev{a ROC-AUC of
-0.73 (29\% of these materials have a direct gap)}.
+ROC-AUC of 0.99 (70\% of the materials are metals). The direct
+gap, defined only for materials with a gap, is classified with a ROC-AUC of
+0.73 (29\% of these materials have a direct gap).
 
-To place these scores, we compared the descriptors with the models of Kumar et~al.~\cite{kumar2026}, which were trained on the same structures with \rev{the split
-that comes with the dataset} (Table~\ref{tab:compare}). These models use a compressed representation of the full density grid,
-compositional (Magpie) features, both together, and the graph neural network MEGNet~\cite{chen2019}. We also trained MatTen,
-an equivariant graph neural network for elastic properties~\cite{wen2024}, on
-the same data (Section~S5.1 of the Supporting Information). For this comparison,
-our models were trained on the target values of Kumar et~al.~\cite{kumar2026}\rev{, with
-their split (4,847 structures for training, 606 for validation and 606 for
-testing)}. For the
+To place these scores, we compared the descriptors with the models of Kumar
+et~al.~\cite{kumar2026}, trained on the same structures with the split that
+comes with the dataset (4,847 structures for training, 606 for validation and
+606 for testing; Table~\ref{tab:compare}). These models use a compressed
+representation of the full density grid, compositional (Magpie) features, both
+together, and the graph neural network MEGNet~\cite{chen2019}. We also trained
+MatTen, an equivariant graph neural network for elastic
+properties~\cite{wen2024}, on the same data (Section~S5.1 of the Supporting
+Information). For this comparison, our models were trained on the target values
+and with the split of Kumar et~al. For the
 three moduli and the Debye temperature these are the Materials Project values of
 Table~\ref{tab:properties}, with the Debye temperature given for fewer
 materials. The energy of Kumar et~al. is computed relative to the free
@@ -545,10 +505,10 @@ atoms from the DFT energies of the dataset, so it differs from the cohesive
 energy of Table~\ref{tab:properties}, and our models were trained on it
 separately. For the three moduli, the descriptors alone give the highest $R^2$
 of all models. For the Debye temperature they are above the density and
-composition models and \rev{slightly above} MEGNet and MatTen. For
+composition models and equal to MEGNet and MatTen. For
 the energy relative to the free atoms they are well above the density
-representation alone \rev{and above the attention networks, but below MEGNet,
-MatTen and LightGBM on the density representation and the composition together}. This energy depends strongly on which elements are present, which
+representation alone and above the attention networks, but below MEGNet,
+MatTen and LightGBM on the density representation and the composition together. This energy depends strongly on which elements are present, which
 the composition describes directly.
 
 \begin{table}[!tp]
@@ -567,87 +527,82 @@ Latent density + Magpie, attention CNN & 0.94 & 0.85 & 0.87 & 0.88 & 0.86 \\
 MEGNet & 0.93 & 0.87 & 0.86 & 0.94 & 0.91 \\
 MatTen & 0.93 & 0.84 & 0.88 & 0.99 & 0.91 \\
 \midrule
-Pydemi descriptors, LightGBM & 0.95 & 0.91 & 0.92 & \rev{0.90} & \rev{0.92} \\
+Pydemi descriptors, LightGBM & 0.95 & 0.90 & 0.92 & 0.90 & 0.91 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\rev{The volume fraction of the NCI region is the most important descriptor
-overall: it leads for the band gap, metallicity and the refractive index, and
-is second for the formation energy, which is led by the bounded bond ellipticity.
+The volume fraction of the NCI region is the most important descriptor
+overall: it leads for the band gap, metallicity and the formation energy, and
+is second for the refractive index, which is led by the negative-Laplacian volume fraction.
 The elastic moduli and constants rely mainly on the mean
-interstitial, bond-midpoint and percolation densities and the Shannon entropy, the} thermal properties \rev{on the
+interstitial, bond-midpoint and percolation densities and the Shannon entropy, the thermal properties on the
 moments of the charge distance and the valence Laplacian concentration, and the
-cohesive energy on the interstitial charge fraction and the bond-midpoint density}; only the direct-gap classification has no dominant
+cohesive energy on the interstitial charge fraction and the bond-midpoint density; only the direct-gap classification has no dominant
 descriptor. The information is concentrated
 in a few descriptors. Models trained on only the ten most important descriptors
 of each property, chosen on the training set (Fig.~\ref{fig:top10}), are almost as accurate as those trained on
-all \rev{34}. Their test score is lower by only \rev{0.003 to 0.051}
-(Table~\ref{tab:properties}). \rev{The 34 descriptors themselves predict as well as all 54:
-the test score changes by $-0.020$ to $+0.012$ (Supporting Information, Section~S5.3).}
-Across all properties, these lists together use \rev{25 of the 34} descriptors, and
-a few of them appear for most properties, led by \rev{the NCI volume fraction (14
-of the 17 lists), and the mean interstitial density, the Shannon entropy, the mean
-bond-midpoint density and the interstitial charge fraction (11 each)} (Fig.~\ref{fig:top10}). For \rev{15 of the 17}
-properties, \rev{at least eight} of these ten descriptors are among the \rev{25} that a
-predicted density reproduces well (Section~\ref{sec:ml}). The property models
-should therefore work almost as well with a predicted density, and the next
-paragraph tests this.
+all 25. Their test score is lower by only 0.003 to 0.050
+(Table~\ref{tab:properties}). The 25 descriptors themselves predict as well as all 54:
+the test score changes by $-0.033$ to $+0.010$ (Supporting Information, Section~S5.3).
+Across all properties, these lists together use 24 of the 25 descriptors, and
+a few of them appear for most properties, led by the NCI volume fraction (15
+of the 17 lists), the Shannon entropy (13), and the mean interstitial density, the
+mean bond-midpoint density, the interstitial charge fraction and the mean squared
+charge distance (11 each) (Fig.~\ref{fig:top10}). For 14 of the 17
+properties, at least eight of these ten descriptors are among the 20 that a
+predicted density reproduces well (Section~\ref{sec:ml}), so the property
+models should work almost as well with a predicted density.
 
-The descriptors can also be computed from a predicted density, and we tested
-whether they still serve the property models. \rev{The test structures of the
-property models are those of the density model, which neither model had seen.
-We therefore applied the models trained with this split to these
-structures} once with the descriptors of the DFT
-density and once with those of the ChargE3Net density
+To test this, we applied the models to the 605 test structures once with the
+descriptors of the DFT density and once with those of the ChargE3Net density
 (Fig.~\ref{fig:mlprops}). This answers two questions: whether the two routes
 give the same prediction, and how close each prediction is to the DFT value.
-\rev{This test set is harder than all five random test sets of
-Table~\ref{tab:properties} for $G$, $E$, $C_{12}$, $C_{44}$, the Debye temperature, the
-transverse sound velocity, both thermal conductivities and the formation and cohesive energies,
+This test set is harder than all five random test sets of
+Table~\ref{tab:properties} for $G$, $E$, $C_{44}$, the Debye temperature, both thermal
+conductivities and the cohesive energy,
 because a few of its materials are predicted poorly: from the DFT density, $G$,
-$E$ and $C_{44}$ have an $R^2$ of \rev{0.85, 0.86 and 0.81}, against 0.90, 0.91 and 0.87
-on average over the random splits. It is easier than all five for the band gap and
-the refractive index.}
+$E$ and $C_{44}$ have an $R^2$ of 0.85, 0.86 and 0.82, against 0.90, 0.91 and 0.87
+on average over the random splits. It is easier than all five for the band gap.
 
 \begin{figure}[!tp]
 \centering
 \includegraphics[width=\textwidth,height=0.74\textheight,keepaspectratio]{figures/fig_ml_properties.pdf}
 \caption{Properties of the 605 test structures of the density model, predicted
-\rev{by LightGBM models that did not see them in training,} from the descriptors of the DFT density
-(grey) and of the ChargE3Net density (blue)\rev{. Top: predicted against actual
+by LightGBM models that did not see them in training, from the descriptors of the DFT density
+(grey) and of the ChargE3Net density (blue). Top: predicted against actual
 (DFT) values of the 15 regression properties, with the $R^2$ of each route (mean
 over five seeds). Bottom: confusion matrices of the two classifications, actual
 class in rows and predicted class in columns (probability averaged over the
 seeds, class assigned at 0.5), with the number and the share of the structures
-of each actual class; ROC-AUC: mean over five seeds.}}
+of each actual class; ROC-AUC: mean over five seeds.}
 \label{fig:mlprops}
 \end{figure}
 
 The two routes give nearly the same predictions. For every regression property
-the $R^2$ between them is at least \rev{0.95, except for the formation energy
-(0.89) and the refractive index (0.92)}, and they place \rev{96.7\%} of the
+the $R^2$ between them is at least 0.95, except for the formation energy
+(0.90) and the refractive index (0.92), and they place 97.2\% of the
 structures in the same metal or non-metal class. Accuracy is almost unchanged
-for most properties. The bulk modulus has a test $R^2$ of \rev{0.96 from the DFT
-density and 0.95 from the predicted one}, and \rev{the other regression
+for most properties. The bulk modulus has a test $R^2$ of 0.96 from the DFT
+density and 0.95 from the predicted one, and the other regression
 properties lose 0.03 or less, except the formation energy (0.08), the
 refractive index (0.06) and the band gap (0.04). The formation energy and the
-refractive index are the two regression models that rely most on the \rev{9} descriptors that a
-predicted density reproduces less well (Section~\ref{sec:ml}): the \rev{9} carry \rev{29\%} of the importance
-in the formation-energy model and \rev{30\%} in the refractive-index model, against
-\rev{13\%} in the bulk-modulus model. The bounded bond ellipticity alone causes 37\%
-of the difference between the two routes for the formation energy, and with the
-negative-Laplacian volume fraction \rev{54\%} for the refractive index.} Whether a gap
-is direct is predicted poorly by both routes, with an ROC-AUC of \rev{0.73 from
-the DFT and 0.73 from the predicted density; most direct-gap materials are
-classified as indirect (36 and 42 of 54), and the accuracy of 78\% and 77\% is
-little above the 70\% of always answering indirect}. \rev{Further details are given in
-Section~S5.4 of the Supporting Information.}
+refractive index are the two regression models that rely most on the 5 descriptors that a
+predicted density reproduces less well (Section~\ref{sec:ml}): the 5 carry 28\% of the importance
+in the formation-energy model and 29\% in the refractive-index model, against
+13\% in the bulk-modulus model. The bounded bond ellipticity alone causes 40\%
+of the difference between the two routes for the formation energy, and together with the
+negative-Laplacian volume fraction more than half for the refractive index. Whether a gap
+is direct is predicted poorly by both routes, with an ROC-AUC of 0.72 from
+the DFT and 0.72 from the predicted density; most direct-gap materials are
+classified as indirect (37 and 41 of 54), and the accuracy of 77\% and 76\% is
+little above the 70\% of always answering indirect. Further details are given in
+Section~S5.4 of the Supporting Information.
 
 The test structures were relaxed with DFT. Given such a structure, pydemi
-obtains the descriptors and the properties without \rev{a DFT calculation of} the density.
+obtains the descriptors and the properties without a DFT calculation of the density.
 Unlike graph networks, which predict a property directly from the
-structure, this route passes through the same \rev{34} descriptors as for a DFT
+structure, this route passes through the same 25 descriptors as for a DFT
 density, each with a physical meaning. A user can therefore see which feature of
 the bonding drives a prediction, compare the material with those of the dataset,
 and check the descriptors against a DFT density once one is computed.
@@ -656,17 +611,17 @@ and check the descriptors against a DFT density once one is computed.
 \section{Software}
 \label{sec:software}
 
-pydemi is written in Python and is installed with
+Pydemi is written in Python and is installed with
 \texttt{pip install pydemi}. This core installation reads \texttt{CHGCAR}
-files, computes \rev{all 54} descriptors of one structure or of many, and gives their
+files, computes all 54 descriptors of one structure or of many, and gives their
 catalog, from Python and from the command line. It is built on
 NumPy~\cite{harris2020}, SciPy~\cite{virtanen2020} and
 pandas~\cite{mckinney2010}. \texttt{CHGCAR} is the density format of VASP; a
 density from another code, such as Quantum ESPRESSO, can be read once
 it is written in this format, but the density and property models were trained
 on VASP densities. Three optional extras add the graphical
-interface (\texttt{pydemi[gui]}\rev{, built on Streamlit~\cite{streamlit} and
-Plotly~\cite{plotly}}), the density
+interface (\texttt{pydemi[gui]}, built on Streamlit~\cite{streamlit} and
+Plotly~\cite{plotly}), the density
 model that predicts a density from a crystal structure
 (\texttt{pydemi[ml]}, built on PyTorch~\cite{paszke2019}, e3nn~\cite{geiger2022} and
 ASE~\cite{larsen2017}) and the property models (\texttt{pydemi[props]},
@@ -680,8 +635,7 @@ files. \texttt{catalogue} returns the name, units, range and formula of every
 descriptor, \texttt{ml.predict} predicts a density from a crystal structure, and
 \texttt{props.predict} predicts properties from the descriptors. The command
 line offers the same steps (\texttt{pydemi featurize}, \texttt{batch},
-\texttt{catalogue}, \texttt{predict} and \texttt{gui}), and \texttt{pydemi
-sweep} shows how the descriptors change with the \rev{sphere factors $a$ and $b$}. Batch runs
+\texttt{catalogue}, \texttt{predict} and \texttt{gui}). Batch runs
 write one row per structure, with the descriptors and the run metadata; they continue past structures that fail
 and record the error.
 
@@ -691,14 +645,13 @@ descriptors of one structure took 3.3\,s in the median, and those of the whole
 dataset took 37 minutes with 16 structures computed in parallel. The
 time depends mainly on the size of the density grid, not on the number of
 atoms. Even the largest \texttt{CHGCAR} of the dataset (350\,MB) took 54\,s
-and \rev{at most 2.8}\,GB of memory (Section~S1 of the
+and at most 2.8\,GB of memory (Section~S1 of the
 Supporting Information).
 
 The graphical interface (\texttt{pydemi gui}) starts a local server and opens in
 the browser (Fig.~\ref{fig:gui}). An input panel on the left opens a \texttt{CHGCAR}, or a crystal structure file (CIF, POSCAR or any format ASE reads) whose density is then
 predicted in the background, with its progress shown and the option to cancel.
-Below it are a summary of the structure and the grid and the choice of how the cell is divided between the atoms
-(Section~\ref{sec:design}). The main area has five views. The structure view shows the cell with
+Below it is a summary of the structure and the grid. The main area has five views. The structure view shows the cell with
 density slices through any lattice plane. The descriptor view lists the
 descriptors by the names of Tables~\ref{tab:families} and~\ref{tab:families2}
 in a searchable table, each with its formula and a figure of the
@@ -710,62 +663,55 @@ extra) takes the \texttt{CHGCAR} shown in the input panel, predicts the density 
 grid, and shows the density error and the descriptors and properties from both
 densities side by side. All results can be exported.
 
-\rev{The package is validated by tests.} The descriptors are tested on
-model densities built from simple functions, Gaussian and Slater-type atoms,
-for which the exact value of each descriptor is known from a formula, and
-against rules that hold for any density, for example that the charge fractions
-of the core, bond and interstitial regions add up to one. The invariance check
-of Section~\ref{sec:descriptors} is also run automatically \rev{for all 54
-descriptors under the three transformations (supercell, translation and rotation)},
-on a small model crystal. The reader is tested with \texttt{CHGCAR} files in
-every layout VASP writes, including spin-polarized and non-collinear runs and the
-older VASP~4 layout. The density model is tested by comparing its prediction for
-one structure with the output of the original ChargE3Net code. The property models
-are tested by comparing their predictions with those saved when the models were
-trained. The interface is tested by checking that each figure is drawn from the
-same numbers that give its descriptor. The tests run automatically on Linux, macOS
-and Windows each time the code changes, and Section~S3 of the Supporting
-Information \rev{describes them}.
+The package is validated by tests. The descriptors are tested on model
+densities of Gaussian and Slater-type atoms, for which their exact values are
+known, and against rules that hold for any density, such as the charge
+fractions of the three regions adding up to one. The invariance check of
+Section~\ref{sec:descriptors} is run for all 54 descriptors on a model crystal,
+and the reader, the density model, the property models and the interface are
+tested as well. The tests run automatically on Linux, macOS and Windows each
+time the code changes; Section~S3 of the Supporting Information lists them.
 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\textwidth]{figures/fig_gui.pdf}
-\caption{The graphical interface with the DFT \texttt{CHGCAR} of MgO (a test-set structure), descriptor view: the descriptors with the interstitial charge fraction selected, its charge distribution \rev{over the distance to the nuclei in units of their covalent radii, with the region boundaries,} and its formula.}
+\caption{The graphical interface with the DFT \texttt{CHGCAR} of MgO, descriptor view: the descriptors with the interstitial charge fraction selected, its charge distribution over the distance to the nuclei in units of their covalent radii, with the region boundaries, and its formula.}
 \label{fig:gui}
 \end{figure}
 
 % ==========================================================================
 \section{Conclusions}
 \label{sec:conclusions}
-pydemi turns the one file that every VASP calculation writes, the
-\texttt{CHGCAR}, into descriptors, each with a short physical meaning\rev{; the 34 used here are not strongly correlated with one another}. It computed every descriptor for every crystal of our dataset without a
-failure. \rev{Validation tests} compare the descriptors with exact values for model
-densities and check that every descriptor stays the same when the cell is
-enlarged, rotated or moved \rev{by whole grid steps}. It can be used
-as a Python library, from the command line or through a local graphical
-interface. The included ChargE3Net model gives the descriptors from a crystal
-structure alone. For \rev{25 of the 34}, the predicted density sorts the materials in
-the same order as the DFT density ($\rho_s \geq 0.95$). The other \rev{9} are the
-counts of density maxima and minima, the \rev{charge of the} non-nuclear maxima, \rev{three} descriptors
-built from second derivatives \rev{of the density}, and \rev{three} anisotropy
-measures whose values cluster.
+Pydemi turns the one file that every VASP calculation writes, the
+\texttt{CHGCAR}, into descriptors of the charge density, each with a clear
+physical meaning; the 25 used here are not strongly correlated with one
+another, and each is among the ten most important for at least one property.
+Every descriptor stays the same when the cell is enlarged, rotated or moved by
+whole grid steps, validation tests compare the descriptors with exact values for
+model densities, and the package computed every descriptor for every crystal of
+our dataset without a failure. The included ChargE3Net model gives the
+descriptors from a crystal structure alone. For 20 of the 25, the predicted
+density sorts the materials in the same order as the DFT density
+($\rho_s \geq 0.95$); the other 5 are three descriptors built from second
+derivatives of the density and two anisotropy measures whose values cluster.
 
-Used alone, the descriptors predict 17 elastic, thermal, energetic,
-electronic and optical properties. SHAP values show which descriptors drive
-each prediction, and ten descriptors per property are almost as good as all of
-them. On the same structures, they predict the three elastic moduli more
-accurately than models built on the full density, on composition or on graph
-neural networks. On DFT-relaxed structures that neither model had seen, properties predicted from
+Used alone, the descriptors predict 17 elastic, thermal, energetic, electronic
+and optical properties. SHAP values show which descriptors drive each
+prediction, and ten descriptors per property are almost as good as all 25. On
+the same structures, they predict the three elastic moduli more accurately than
+models built on the full density, on composition or on graph neural networks.
+On DFT-relaxed structures that neither model had seen, properties predicted from
 ML-predicted densities are nearly as accurate as those from DFT densities, and
-the small losses come from the descriptors that transfer less well. pydemi can
-therefore predict the properties of a relaxed crystal structure without
-\rev{a DFT calculation of} its density.
+the small losses come mainly from the descriptors that transfer less well.
+Pydemi can therefore predict the properties of a relaxed crystal structure
+without a DFT calculation of its density, and it can be used as a Python
+library, from the command line or through a local graphical interface.
 
 \section*{Data and Software Availability}
 The source code, the tests, the descriptor reference and the scripts that train
 the property models are available at \url{https://github.com/CMSLabIITK/pydemi}
-under the MIT license. The version described here, \rev{0.4.0}, is archived at Zenodo
-(\rev{\href{https://doi.org/10.5281/zenodo.24415538}{10.5281/zenodo.24415538}}, all
+under the MIT license. The version described here, 0.4.0, is archived at Zenodo
+(\href{https://doi.org/10.5281/zenodo.24415538}{10.5281/zenodo.24415538}, all
 versions \href{https://doi.org/10.5281/zenodo.22995680}{10.5281/zenodo.22995680}).
 The fine-tuned ChargE3Net checkpoint and the property models are included in the
 package. The ChargE3Net code in pydemi is taken from
@@ -776,17 +722,17 @@ introduced by Kumar et~al.~\cite{kumar2026}. The data released with that work ar
 available at \url{https://github.com/CMSLabIITK/LatentMatFusion}. The descriptors
 of all 6,059 structures and of the 605 predicted test densities, the property
 targets, the test-set predictions of the LightGBM and MatTen models, and the name
-and valence charge of the PAW dataset of every calculation \rev{are, together
+and valence charge of the PAW dataset of every calculation are, together
 with the DFT calculations themselves (about 180\,GB), available from the
-corresponding author upon reasonable request.}
+corresponding author upon reasonable request.
 
 \begin{suppinfo}
 The Supporting Information is available free of charge.
 \begin{itemize}
-\item \rev{The dataset and the cost of the run; definitions of all 54 descriptors;
+\item The dataset and the cost of the run; definitions of all 54 descriptors;
 the validation tests; the predicted densities and the transfer of the descriptors;
 details of the property models, including the correlated descriptors and the
-property predictions from predicted densities (PDF)}
+property predictions from predicted densities (PDF)
 \end{itemize}
 \end{suppinfo}
 

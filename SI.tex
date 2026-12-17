@@ -76,7 +76,7 @@ loop stopped at its limit of 200 iterations before reaching the energy criterion
 these densities are kept. The 1,158 runs without an \texttt{OUTCAR} are assumed
 to follow the same protocol.
 
-\paragraph{Cost.} \rev{In the batch run of Section~6 of the main text, the
+\paragraph{Cost.} \rev{In the batch run of Section~5 of the main text, the
 time per structure has a 95th percentile of 15\,s, and the run took 8.4 CPU-hours
 in all.} The time follows the number of grid points (Spearman correlation 0.96)
 more closely than the number of atoms (0.77). The table below gives the time and
@@ -121,7 +121,7 @@ Quantities defined in atomic units (NCI, information measures) are evaluated in
 bohr. A descriptor that is undefined for a special input returns a documented
 constant and sets a flag.
 \rev{For the site descriptors, each voxel is assigned to an atom $i$ with weight $w_i(k)$
-(nearest atom by default, Becke cells optionally), and each atom gets
+(for $m_1$ and $\zeta$ its nearest atom, for $f_\mathrm{bond}$ the atom with the smallest $r_{ik}/R_i$; $w_i(k)$ is 1 for that atom and 0 otherwise), and each atom gets
 $m_1^{(i)}=\sum_k w_i(k)\rho_k r_{ik}/\sum_k w_i(k)\rho_k$,
 $f_\mathrm{bond}^{(i)}=\sum_{a<s_k\le b}w_i(k)\rho_k/\sum_k w_i(k)\rho_k$ and
 $\zeta^{(i)}=1-\sum_k w_i(k)|\nabla\rho_k\cdot\hat{\mathbf u}_{ik}|/\sum_k w_i(k)|\nabla\rho_k|$.
@@ -363,7 +363,7 @@ derivative step itself.}
 
 \rev{\paragraph{Geometry and partitions.} The nearest atom of every grid point
 agrees with a brute-force search over the neighbouring cells to $10^{-12}$\,\AA{}.
-With both the nearest-atom and the Becke partition, the atomic charges add up to
+With the nearest-atom partition, the atomic charges add up to
 the total charge of the cell to round-off.}
 
 \rev{\paragraph{Model densities.} For a single Slater atom the integrated charge is
@@ -386,7 +386,7 @@ interface reproduce their stored or computed values to round-off.}
 \paragraph{Density model.} The ChargE3Net architecture is used unchanged
 (three interaction layers, $l_{\max}=4$, 4\,\AA{} cutoff; 1.9 million
 parameters). \rev{The network was fine-tuned from the published Materials
-Project checkpoint (Section~4 of the main text) with the Adam optimizer and the mean
+Project checkpoint (Section~3.2 of the main text) with the Adam optimizer and the mean
 absolute error of the density at random grid points as the loss, and the checkpoint
 with the lowest validation error was kept (about 18 hours on one NVIDIA RTX A5000).}
 
@@ -407,8 +407,8 @@ within 0.13\% (median; largest deviation 1.5\%).
 \centering
 \includegraphics[width=\textwidth,height=0.78\textheight,keepaspectratio]{figures/fig_si_ml_parity_1.pdf}
 \caption{Descriptors of the predicted (ChargE3Net) against the DFT densities for
-the 605 test structures of the density model, first \rev{17 of the 34}
-descriptors of the main text in the order of the pydemi catalogue (title colour: blue bonding, green
+the 605 test structures of the density model, first \rev{13 of the 25}
+descriptors of the main text in the order of the pydemi catalog (title colour: blue bonding, green
 structural, purple heterogeneity). Red: structures containing lanthanides or
 actinides. \rev{In each panel: Spearman correlation $\rho_s$.} Logarithmic axes where the
 values span two to six decades.}
@@ -418,7 +418,7 @@ values span two to six decades.}
 \begin{figure}[p]
 \centering
 \includegraphics[width=\textwidth,height=0.85\textheight,keepaspectratio]{figures/fig_si_ml_parity_2.pdf}
-\caption{As Fig.~\ref{fig:si_ml_parity_1}, for the remaining \rev{17} descriptors.}
+\caption{As Fig.~\ref{fig:si_ml_parity_1}, for the remaining \rev{12} descriptors.}
 \label{fig:si_ml_parity_2}
 \end{figure}
 \afterpage{\clearpage}  % Figs. S1 and S2 on the pages after this one, not at the end
@@ -439,10 +439,10 @@ materials), and $C_{11}$, $C_{12}$ and $C_{44}$ only where the stiffness tensor
 is mechanically stable, with its smallest eigenvalue above 1\,GPa (5,791). The
 direct-gap label is defined only for materials with a gap (1,836). \rev{The
 refractive index is used for 1,124 of the 1,362 materials with a value (PBE gap of
-at least 0.5\,eV, Section~5 of the main text); the 238 left out include 28 with
+at least 0.5\,eV, Section~4 of the main text); the 238 left out include 28 with
 $n>6$, up to $n=25.9$ for a gap of 0.11\,eV.}
 
-\rev{\paragraph{Split.} The split is described in Section~5 of the main text;
+\rev{\paragraph{Split.} The split is described in Section~4 of the main text;
 the 543 structures of the test set of Kumar et~al.\ that are not among the 605
 test structures are added to the training set.}
 
@@ -456,13 +456,12 @@ averaged over the seeds. Table~3 gives the mean and the standard deviation over
 the five splits, for all descriptors and, with the parameters of the top-ten
 models, for the ten most important descriptors of each property. The test set of
 the 605 structures gives a lower score than all five random test sets for
-$G$, $E$, $C_{12}$, $C_{44}$, the Debye temperature, the transverse sound
-velocity, both thermal conductivities and the formation and cohesive energies,
-and a higher one than all five for the band gap and the refractive index.}
+$G$, $E$, $C_{44}$, the Debye temperature, both thermal conductivities and the
+cohesive energy, and a higher one than all five for the band gap.}
 
 \paragraph{Comparison of Table~4.} For the comparison of Table~4 of the main text, LightGBM models
 were trained with the same protocol \rev{on the split and target values of Kumar
-et~al.\ (Section~5 of the main text); their Debye temperature is given for 4,903
+et~al.\ (Section~4 of the main text); their Debye temperature is given for 4,903
 materials and equals the Materials Project value for all of them.} For the same comparison we trained MatTen (Wen et~al., Digital
 Discovery 3, 869, 2024) with its published code on the same split and target
 values, one model with a scalar output per target, with the Adam optimizer
@@ -472,7 +471,7 @@ checkpoint with the lowest validation error.
 
 \rev{\subsection{Training}}
 
-\paragraph{Training.} Inputs: the \rev{34 descriptors left after removing correlated ones (see Correlated descriptors below)}. Ridge and logistic regression: median
+\paragraph{Training.} Inputs: the \rev{25 descriptors of the main text: the 34 left after removing correlated ones that are among the ten most important descriptors of at least one property (see Correlated descriptors below)}. Ridge and logistic regression: median
 imputation, standardization, penalty from $10^{-3}$ to $10^{3}$ (13 values)
 chosen on the validation set. Random forests: 500 trees, $\frac13$ of the
 features per split for regression and $\sqrt{n}$ for classification, median
@@ -496,7 +495,9 @@ $|\rho_s|\geq\rev{0.80}$ (training set), the descriptor kept in their group, the
 Spearman correlation with it, and the reason. $m_1$, $m_2$: first and second
 moments of the distance of the charge from its nearest nucleus; $t_i$:
 eigenvalues of the tensor of gradient directions $T$; FA: its fractional anisotropy; $\zeta$:
-non-radial gradient share (definitions in Section~\ref{si:defs}).}
+non-radial gradient share (definitions in Section~\ref{si:defs}). The kept
+descriptors form the set of 34; the 25 used in the main text are those of the 34
+that are among the ten most important descriptors of at least one property.}
 \label{tab:si_redundant_groups}
 \footnotesize
 \begin{adjustbox}{max width=\textwidth}
@@ -510,7 +511,7 @@ Dropped & Kept & $\rho_s$ & Reason \\
 \end{adjustbox}
 \end{table}
 
-\paragraph{Ten descriptors per property.} For each property, the \rev{34} descriptors
+\paragraph{Ten descriptors per property.} For each property, the \rev{25} descriptors
 were ranked by their mean absolute SHAP value in the five LightGBM models on the
 \emph{training} set, averaged over the seeds; the ten highest
 (Fig.~3 of the main text) were the only inputs of a second set of ridge, random
@@ -525,11 +526,12 @@ a threshold of \rev{0.20}, so that every pair in a cluster has $|\rho_s|\geq\rev
 in each of the \rev{13} clusters with more than one member, \rev{one descriptor, usually
 the one} with the
 largest mean SHAP share over the 17 properties (training set, models on all 54) was kept and the
-other \rev{20} were dropped (Table~\ref{tab:si_redundant_groups} gives the reason for each choice). \rev{The remaining 34 are
-the inputs of all property models. Against models on all 54 descriptors, they change the test score by
-$-0.020$ to $+0.012$ (paired bootstrap of the test materials, 2,000 resamples,
-seed-averaged predictions); the 95\% interval excludes zero only for $G$
-($+0.012$), $E$ ($+0.005$) and $C_{44}$ ($-0.011$).}
+other \rev{20} were dropped (Table~\ref{tab:si_redundant_groups} gives the reason for each choice). \rev{LightGBM models were trained on the remaining 34, and their descriptors were
+ranked by mean absolute SHAP value on the training set, as for the ten descriptors
+per property above; the 25 descriptors that are among the ten highest for at least
+one property are the inputs of all property models. Against models on all 54
+descriptors, they change the test score by $-0.033$ to $+0.010$ (paired bootstrap of
+the test materials, 2,000 resamples, seed-averaged predictions).}
 
 
 
@@ -541,11 +543,11 @@ text) are the mean over the five seeds; the agreement between the routes is
 computed from the predictions averaged over the seeds.}
 
 \rev{For each property we computed the share of the mean absolute SHAP value of
-the model (DFT descriptors, mean over the seeds) that falls on the 9 of the 34
+the model (DFT descriptors, mean over the seeds) that falls on the 5 of the 25
 descriptors with $\rho_s<0.95$ (Section~\ref{si:ml}). Over the 15 regression properties,
 the loss of $R^2$ from the DFT to the predicted descriptors tends to increase
-with this share (Spearman rank correlation 0.55). The same 9 descriptors account
-for 46 to 65\% of the difference between the two predictions, measured as the
+with this share (Spearman rank correlation 0.63). The same 5 descriptors account
+for 33 to 62\% of the difference between the two predictions, measured as the
 mean absolute change of each descriptor's SHAP value between the two routes.}
 
 
