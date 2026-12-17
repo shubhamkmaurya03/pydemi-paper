@@ -356,7 +356,7 @@ details are given in Section~S4 of the Supporting Information.
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.62\linewidth]{figures/fig_ml.pdf}
-\caption{Descriptors from predicted densities. Spearman rank correlation $\rho_s$ between the values of each of the 25 descriptors computed from the DFT and from the ChargE3Net density of the 605 test structures of the density model, grouped and coloured by domain (dotted lines at 0.95 and 0.99). Parity plots are given in Figs.~S1 and S2 of the Supporting Information.}
+\caption{Descriptors from predicted densities. Spearman rank correlation $\rho_s$ between the values of each of the 25 descriptors computed from the DFT and from the ChargE3Net density of the 605 test structures of the density model, grouped and colored by domain (dotted lines at 0.95 and 0.99). Parity plots are given in Figs.~S1 and S2 of the Supporting Information.}
 \label{fig:ml}
 \end{figure}
 
@@ -416,7 +416,7 @@ model was trained five times with different random seeds, and we report the aver
 descriptors the models rely on, we used SHAP values~\cite{lundberg2020}, which
 split each prediction into the contributions of the individual descriptors. We
 also retrained every model on only the ten most important descriptors of its
-property, chosen on the training set. All details are given in
+property, chosen on the training set (Fig.~\ref{fig:top10}). All details are given in
 Section~S5.2 of the Supporting Information. LightGBM was the most accurate of the three models for 16 of the 17
 properties; for the direct gap the random forest was slightly better (ROC-AUC
 0.74 against 0.72). To show how much a score depends on the choice of test set,
@@ -430,7 +430,7 @@ mean over these splits.
 \caption{The ten most important descriptors of each property, ranked by their
 mean absolute SHAP value in the LightGBM model with all 25 descriptors on the training
 set. A dot marks a descriptor that is among the ten of a property; its area is
-the descriptor's share of the mean absolute SHAP value and its colour the
+the descriptor's share of the mean absolute SHAP value and its color the
 domain. Only the 24 descriptors that are among the ten for at least one property
 are shown, ordered by the number of properties for which they are among the ten.}
 \label{fig:top10}
@@ -438,7 +438,7 @@ are shown, ordered by the number of properties for which they are among the ten.
 
 \begin{table}[htbp]
 \centering
-\caption{Test scores of LightGBM on the 25 pydemi descriptors and, in brackets, on the ten most important descriptors of each property: $R^2$, or ROC-AUC for the two classifications, as mean $\pm$ standard deviation over five random splits, and the mean absolute error (MAE) as mean over the splits. Each score is the mean over five seeds (Section~S5.1 of the Supporting Information). $n$: training and test materials of a split.}
+\caption{Test scores of LightGBM on the 25 pydemi descriptors and, in parentheses, on the ten most important descriptors of each property: $R^2$, or ROC-AUC for the two classifications, as mean $\pm$ standard deviation over five random splits, and the mean absolute error (MAE) as mean over the splits. Each score is the mean over five seeds (Section~S5.1 of the Supporting Information). $n$: training and test materials of a split.}
 \label{tab:properties}
 \begin{adjustbox}{width=\textwidth}
 \begin{tabular}{lrrcr}
@@ -579,7 +579,7 @@ of the difference between the two routes for the formation energy, and together 
 negative-Laplacian volume fraction more than half for the refractive index. Whether a gap
 is direct is predicted less accurately by both routes, with an ROC-AUC of 0.72 from
 the DFT and 0.72 from the predicted density; most direct-gap materials are
-classified as indirect (37 and 41 of 54), and the accuracy of 77\% and 76\% is
+classified as indirect (37 and 41 of 54), and the accuracy of 76.5\% and 76.0\% is
 little above the 70\% of always answering indirect. Further details are given in
 Section~S5.4 of the Supporting Information.
 

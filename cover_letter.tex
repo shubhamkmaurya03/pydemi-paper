@@ -8,7 +8,7 @@
 
 \signature{Somnath Bhowmick, on behalf of all authors}
 \address{Prof.\ Somnath Bhowmick\\Department of Materials Science and Engineering\\Indian Institute of Technology Kanpur\\Kanpur, Uttar Pradesh 208016, India\\\href{mailto:bsomnath@iitk.ac.in}{bsomnath@iitk.ac.in}}
-\date{25 November 2026}
+\date{17 December 2026}
 
 \begin{document}
 \setlength{\parskip}{5pt}
@@ -40,15 +40,15 @@ main results are:
 change by less than 1\% with the grid or the derivative method.
 \item Pydemi computed every descriptor of 6,059 inorganic crystals without a
 failure, in seconds per structure.
-\item Gradient-boosted models on the descriptors alone predict 17 elastic,
+\item Gradient-boosted models on 25 of these descriptors predict 17 elastic,
 thermal, energetic, electronic and optical properties, the 15 regressions with
-a mean test $R^2$ between 0.84 and 0.96 over five random splits. For the bulk, shear and Young's moduli they are more
+a mean test $R^2$ between 0.83 and 0.96 over five random splits. For the bulk, shear and Young's moduli they are more
 accurate than models on the same structures and split that use the full
 density, composition, or the graph neural networks MEGNet and MatTen. SHAP values
 show which descriptors drive each prediction, and ten descriptors per property
-are almost as good as all of them.
+are almost as good as all 25.
 \item With the included ChargE3Net model, the density, and with it every
-descriptor, follows from the crystal structure alone: 42 of the 54 descriptors of
+descriptor, follows from the crystal structure alone: 20 of the 25 descriptors of
 the predicted densities rank materials almost exactly as their DFT values do, and
 properties predicted from them are nearly as accurate as those from DFT
 densities (bulk modulus test $R^2$ 0.95 against 0.96).

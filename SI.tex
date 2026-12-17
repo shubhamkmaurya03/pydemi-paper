@@ -408,7 +408,7 @@ within 0.13\% (median; largest deviation 1.5\%).
 \includegraphics[width=\textwidth,height=0.78\textheight,keepaspectratio]{figures/fig_si_ml_parity_1.pdf}
 \caption{Descriptors of the predicted (ChargE3Net) against the DFT densities for
 the 605 test structures of the density model, first \rev{13 of the 25}
-descriptors of the main text in the order of the pydemi catalog (title colour: blue bonding, green
+descriptors of the main text in the order of the pydemi catalog (title color: blue bonding, green
 structural, purple heterogeneity). Red: structures containing lanthanides or
 actinides. \rev{In each panel: Spearman correlation $\rho_s$.} Logarithmic axes where the
 values span two to six decades.}
@@ -471,7 +471,7 @@ checkpoint with the lowest validation error.
 
 \rev{\subsection{Training}}
 
-\paragraph{Training.} Inputs: the \rev{25 descriptors of the main text: the 34 left after removing correlated ones that are among the ten most important descriptors of at least one property (see Correlated descriptors below)}. Ridge and logistic regression: median
+\paragraph{Training.} Inputs: the \rev{25 descriptors of the main text, those of the 34 left after removing correlated descriptors that are among the ten most important descriptors of at least one property (Section~\ref{si:corr})}. Ridge and logistic regression: median
 imputation, standardization, penalty from $10^{-3}$ to $10^{3}$ (13 values)
 chosen on the validation set. Random forests: 500 trees, $\frac13$ of the
 features per split for regression and $\sqrt{n}$ for classification, median
@@ -481,8 +481,8 @@ minimum leaf size 5--100 (log), feature fraction 0.3--1, bagging fraction
 0.5--1 and $L_1$, $L_2$ penalties $10^{-8}$--10 (log); objective the squared
 error of the (transformed) target or the log-loss; early stopping after 200
 rounds without improvement on the validation set, at most 10,000 rounds.
-$\log_{10}$ was applied to the refractive index. \rev{Three LightGBM models with all descriptors, those of $C_{11}$, the Clarke
-conductivity and the formation energy, used more than 9,500 rounds on average, so
+$\log_{10}$ was applied to the refractive index. \rev{The LightGBM models of the cohesive energy and the Cahill conductivity
+reached or nearly reached the cap of 10,000 rounds for four and three of the five seeds, so
 a larger cap could improve them slightly. SHAP values are the exact tree
 contributions of LightGBM, averaged over the seeds; the ranking of the
 descriptors for Fig.~3 of the main text and for the top-ten models uses the
@@ -500,6 +500,7 @@ descriptors form the set of 34; the 25 used in the main text are those of the 34
 that are among the ten most important descriptors of at least one property.}
 \label{tab:si_redundant_groups}
 \footnotesize
+\renewcommand{\arraystretch}{0.95}
 \begin{adjustbox}{max width=\textwidth}
 \begin{tabular}{>{\raggedright\leavevmode}p{3.6cm}>{\raggedright\leavevmode}p{2.6cm}>{\raggedright\leavevmode}p{1.3cm}>{\raggedright\arraybackslash\leavevmode}p{6.6cm}}
 \toprule
@@ -518,6 +519,7 @@ were ranked by their mean absolute SHAP value in the five LightGBM models on the
 forest and LightGBM models, trained and tuned exactly as above.
 
 \rev{\subsection{Correlated descriptors}}
+\label{si:corr}
 
 On the \rev{4,908} training structures, the
 Spearman correlation $\rho_s$ was computed between all pairs of the \rev{54}

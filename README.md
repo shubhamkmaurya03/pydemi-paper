@@ -1,4 +1,4 @@
-# pydemi paper (pydemi 0.4.0)
+# pydemi paper (pydemi 0.5.0)
 
 `main.tex`, `SI.tex` (JCTC format, ACS `achemso` class, journal names in `references.bib` abbreviated as ACS asks; compile with `tectonic main.tex` or pdflatex + bibtex),
 `references.bib`, `figures/`, `tables/` (generated).
