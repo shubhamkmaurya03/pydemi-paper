@@ -105,13 +105,16 @@ the values are the same for a cell, its supercell, a rotated copy and a copy
 shifted by whole grid steps (Sections~\ref{sec:design} and~\ref{sec:descriptors}). (iii) It does not need a
 DFT calculation. Several models predict the density from the atomic
 structure~\cite{chandrasekaran2019,grisafi2019,jorgensen2022,koker2024}; pydemi
-includes one of them, ChargE3Net~\cite{koker2024}, and we measure which
-descriptors stay accurate on predicted densities, since descriptors built from
-derivatives of the density enlarge small errors in it (Section~\ref{sec:ml}).
-(iv) It shows which descriptors matter. We train property models on the
-descriptors alone for 17 properties of 6,059 DFT calculations, compare them with
-earlier models for the same structures, and identify the descriptors that carry
-the information (Section~\ref{sec:properties}). The package can be used as a
+includes one of them, ChargE3Net~\cite{koker2024}, fine-tuned on the densities
+of our dataset, so the descriptors can be computed from the crystal structure
+alone, and we measure how closely they agree with those of the DFT density
+(Section~\ref{sec:ml}).
+(iv) It predicts material properties. We train models on the descriptors alone
+for 17 elastic, thermal, energy, electronic and optical properties of 6,059
+crystals, compare them with earlier models for the same structures, and use SHAP
+values to show which descriptors drive the prediction of each property. The same
+models, applied to predicted densities, give the properties of a crystal without
+a DFT calculation of its density (Section~\ref{sec:properties}). The package can be used as a
 Python library, a command-line tool or a graphical interface that runs locally
 (Section~\ref{sec:software}), and the code, the tests and the scripts that train
 the property models are released under the MIT license.
@@ -134,29 +137,29 @@ from a crystal structure by the included ChargE3Net model
 \begin{figure}[!tp]
 \centering
 \includegraphics[width=\textwidth]{figures/fig_architecture.pdf}
-\caption{Architecture of pydemi, drawn for MgO. A DFT \texttt{CHGCAR} (left, top) and a crystal structure (CIF, POSCAR, or any format ASE reads) whose density is predicted by the included ChargE3Net model (left, bottom) give the same density grid $\rho(\mathbf{r})$, shown as the $1.5$~e\,\AA$^{-3}$ isosurface around O, the Mg atoms, and the density on one face of the cell. Inside pydemi (center box), the derived fields (gradient, Laplacian, Hartree potential $V_H$) and the nearest atom of each grid point are computed once per structure and stored; the descriptors reduce them to single numbers. The radial bars show the percentile of each MgO descriptor within the dataset, grouped by domain. The descriptors are used from Python, the command line or the graphical interface (right, top; Fig.~\ref{fig:gui}) and are the input of the property models of Section~\ref{sec:properties} (right, bottom: test predictions of the bulk modulus).}
+\caption{Architecture of pydemi, drawn for MgO. A DFT \texttt{CHGCAR} (left, top) and a crystal structure (CIF, POSCAR, or any format ASE reads) whose density is predicted by the included ChargE3Net model (left, bottom) give the same density grid $\rho(\mathbf{r})$, shown as the $1.5$~e\,\AA$^{-3}$ isosurface around O, the Mg atoms, and the density on one face of the cell. Inside pydemi (center box), the derived fields (gradient, Laplacian, Hartree potential $V_H$) and the nearest atom of each grid point are computed once per structure and stored; the descriptors reduce them to single numbers. The descriptors are used from Python, the command line or the graphical interface (right, top; Fig.~\ref{fig:gui}) and are the input of the property models of Section~\ref{sec:properties} (right, bottom: test predictions of the bulk modulus).}
 \label{fig:architecture}
 \end{figure}
 
-From the density grid, pydemi first computes the fields and the geometry that
-the descriptors need, such as the gradient, the Hartree potential and the
-nearest atom of each grid point. Each is computed once per structure, stored
-with the settings it was computed with, and reused by every descriptor that
-needs it.
+Each descriptor is a short Python function that takes the density and returns
+one number. All descriptors are kept in one list, the registry, together with a
+record of each: its name, domain, units, the stored quantities it needs, and the
+cases in which it is undefined. The fields and the geometry that the descriptors
+need, such as the gradient, the Hartree potential and the nearest atom of each
+grid point, are computed once per structure, stored with the settings they were
+computed with, and reused by every descriptor that needs them.
 
 Several descriptors need the gradient and the Laplacian of the density, and the
-interstitial potential minimum needs the Hartree potential of the electrons. The density is stored on a grid
-that runs along the three cell vectors, so pydemi takes derivatives along these
-grid directions and converts them to Cartesian ones with the reciprocal lattice
-vectors. When the cell vectors are not at right angles, as in hexagonal,
-monoclinic and triclinic cells, the Laplacian also contains mixed derivatives
-between pairs of grid directions. Pydemi includes them, and for a model density
-whose Laplacian is known exactly it reproduces that Laplacian to round-off in a
-triclinic cell (Section~S3 of the Supporting Information). By default the
-derivatives are computed from the Fourier transform of the density. VASP writes
-the density as a finite sum of plane waves, whose derivatives are known
-exactly, so this method has no error from the grid spacing. Finite differences
-are available as an alternative. The Hartree potential is obtained from the
+interstitial potential minimum needs the Hartree potential of the electrons.
+Pydemi computes the derivatives from the Fourier transform of the density. VASP
+writes the density as a finite sum of plane waves, whose derivatives are known
+exactly, so the derivatives have no error from the grid spacing. The grid runs
+along the three cell vectors, so the derivatives are taken along these grid
+directions and converted to Cartesian ones with the reciprocal lattice vectors.
+When the cell vectors are not at right angles, as in hexagonal, monoclinic and
+triclinic cells, the Laplacian also contains mixed derivatives between pairs of
+grid directions; pydemi includes them, since leaving them out is correct only for
+cells whose axes are at right angles. The Hartree potential is obtained from the
 same Fourier transform by solving Poisson's equation. In a periodic crystal it
 is defined only up to a constant, and pydemi sets its average over the cell to
 zero.
@@ -182,24 +185,11 @@ $d/(R_A+R_B)$, where $R_A$ and $R_B$ are the covalent radii of the two atoms;
 $a$ and $b$ are the 1st and 99th percentiles of this ratio over all atoms. The
 core spheres of two bonded atoms therefore almost never overlap, and almost no
 bond passes through the interstitial region. The regions scale with the size of
-the atoms.
-
-The site descriptors are computed for each atom, so each grid point must also
-be assigned to an atom. For the bond-region charge of an atom, a bond-region
-point belongs to the atom with the smallest $r/R_i$, where $r$ is the distance
-of the point from nucleus $i$. The bond charges of the atoms then add up to that
-of the cell. For $m_1$ and $\zeta$, a point belongs to its nearest nucleus.
-
-Each descriptor is a short Python function that takes the density and returns
-one number. All descriptors are kept in one list, the registry, together with a
-record of each: its name, domain, units, range of values and references, the
-stored quantities it needs, and the cases in which it is undefined. In such a
-case, for example a uniform density, it returns a documented value and sets a
-flag in the output instead of returning an empty value. The output columns,
-which always appear in the same order, the descriptor catalog and the
-invariance tests of Section~\ref{sec:software} are all built from this list.
-Each output row also records where its density came from: a \texttt{CHGCAR} or
-the ChargE3Net model.
+the atoms. The site descriptors are computed for each atom, so each grid point must also
+be assigned to an atom. A point belongs to its nearest nucleus, except for the
+bond-region charge of an atom: there a bond-region point belongs to the atom with
+the smallest $r/R_i$, where $r$ is the distance of the point from nucleus $i$, so
+that the bond charges of the atoms add up to that of the cell.
 
 In this work, the descriptors are computed for the charge densities of 6,059
 inorganic crystals of 87 elements from our earlier study~\cite{kumar2026}. The
