@@ -11,6 +11,7 @@
 \usepackage{booktabs}
 \usepackage{float}
 \usepackage{afterpage}
+\usepackage{placeins}
 \usepackage{adjustbox}
 \usepackage{etoolbox}
 \usepackage[breaklinks=true,colorlinks,citecolor=blue,linkcolor=blue,urlcolor=blue]{hyperref}
@@ -403,9 +404,9 @@ grids of the 605 test structures, the NMAPE of the fine-tuned model has a
 Before rescaling, the predicted densities integrate to the nominal electron count
 within 0.13\% (median; largest deviation 1.5\%).
 
-\begin{figure}[p]
+\begin{figure}[!htb]
 \centering
-\includegraphics[width=\textwidth,height=0.78\textheight,keepaspectratio]{figures/fig_si_ml_parity_1.pdf}
+\includegraphics[width=\textwidth,height=0.50\textheight,keepaspectratio]{figures/fig_si_ml_parity_1.pdf}
 \caption{Descriptors of the predicted (ChargE3Net) against the DFT densities for
 the 605 test structures of the density model, first \rev{13 of the 25}
 descriptors of the main text in the order of the pydemi catalog (title color: blue bonding, green
@@ -415,16 +416,15 @@ values span two to six decades.}
 \label{fig:si_ml_parity_1}
 \end{figure}
 
-\begin{figure}[p]
+\begin{figure}[!htb]
 \centering
-\includegraphics[width=\textwidth,height=0.85\textheight,keepaspectratio]{figures/fig_si_ml_parity_2.pdf}
+\includegraphics[width=\textwidth,height=0.62\textheight,keepaspectratio]{figures/fig_si_ml_parity_2.pdf}
 \caption{As Fig.~\ref{fig:si_ml_parity_1}, for the remaining \rev{12} descriptors.}
 \label{fig:si_ml_parity_2}
 \end{figure}
-\afterpage{\clearpage}  % Figs. S1 and S2 on the pages after this one, not at the end
+\FloatBarrier  % Figs. S1 and S2 before Section S5
 
 % ==========================================================================
-\clearpage
 \section{Property models}
 \label{si:props}
 
