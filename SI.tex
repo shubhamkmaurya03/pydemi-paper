@@ -16,8 +16,8 @@
 \usepackage{etoolbox}
 \usepackage[breaklinks=true,colorlinks,citecolor=blue,linkcolor=blue,urlcolor=blue]{hyperref}
 % tables and captions single-spaced; the text stays double-spaced for review
-\AtBeginEnvironment{table}{\def\baselinestretch{1}}
-\AtBeginEnvironment{figure}{\def\baselinestretch{1}}
+\AtBeginEnvironment{table}{\def\baselinestretch{1}\selectfont}
+\AtBeginEnvironment{figure}{\def\baselinestretch{1}\selectfont}
 \newcommand{\rev}[1]{#1}
 % let large floats share a page with text instead of leaving half-empty float pages
 \renewcommand{\topfraction}{0.9}
@@ -51,6 +51,9 @@
 \renewcommand{\thefigure}{S\arabic{figure}}
 \renewcommand{\theequation}{S\arabic{equation}}
 \newcommand{\dn}[1]{\texttt{\detokenize{#1}}}
+% references of the SI numbered S1, S2, ...
+\renewcommand*{\citenumfont}[1]{S#1}
+\renewcommand*{\bibnumfmt}[1]{(S#1)}
 
 %\linenumbers
 
@@ -58,7 +61,7 @@
 \section{\rev{Dataset and cost}}
 \label{si:dataset}
 
-\paragraph{Structures.} The dataset of Kumar et~al.\ (J.\ Chem.\ Inf.\ Model.\ 66, 7113, 2026)
+\paragraph{Structures.} The dataset of Kumar et~al.\cite{kumar2026}
 contains 6,059 VASP charge densities of 87 elements. Classes are assigned by the anions present,
 first match: 86 elemental solids, 3,195 intermetallics, 354 borides and
 carbides, 80 hydrides, 653 pnictides, 548 chalcogenides, 607 oxides and 536
@@ -66,7 +69,7 @@ halides. The cells contain 1--152 atoms (median 6) on grids of
 $1.8\times10^5$ to $1.7\times10^6$ points (5th--95th percentile).
 
 \paragraph{DFT calculations.} \rev{The DFT settings are given in Section~2 of
-the main text, and the relaxations are described by Kumar et~al.} Each run
+the main text, and the relaxations are described by Kumar et~al.\cite{kumar2026}} Each run
 folder holds the \texttt{CHGCAR} of the final calculation; 4,901 also hold its
 \texttt{OUTCAR}, which records a spin-polarized single-point calculation with one
 PAW dataset per element, the same for every structure of the element, and an
@@ -114,7 +117,7 @@ nucleus, $r_k$ its distance and $\hat{\mathbf u}_k$
 the unit vector from that nucleus to the voxel. \rev{With $s_k=\min_i r_{ik}/R_i$, the core,
 bond and interstitial regions are $s_k\le a$, $a<s_k\le b$ and $s_k>b$.} $\lambda_1\le\lambda_2\le\lambda_3$
 are the eigenvalues of the Hessian of $\rho$.
-\rev{The NCI region is $\mathcal N=\{k:\mathrm{RDG}_k<0.5,\ \rho_k<0.05$ a.u.$\}$, with the
+\rev{The NCI region\cite{johnson2010} is $\mathcal N=\{k:\mathrm{RDG}_k<0.5,\ \rho_k<0.05$ a.u.$\}$, with the
 reduced density gradient $\mathrm{RDG}=|\nabla\rho|/\big(2(3\pi^2)^{1/3}\rho^{4/3}\big)$.
 $V_k$ is the Hartree potential energy of the electrons. $\mathrm{mean}$, $\mathrm{std}$, $\min$
 and $\max$ over a set of voxels, sites or bonds are taken over that set only.}
@@ -176,7 +179,7 @@ negative, that is, where charge is locally concentrated.
 the ratio is $\tfrac12$ for every density, because $\int\nabla^2\rho\,\mathrm dV=0$ on a
 periodic grid, so only the valence region carries information.
 \item \dn{ellip_bond_bounded_avg}: how far the charge in the bonds is from cylindrical; zero
-for $\sigma$-like bonds. With $\varepsilon$ the usual ellipticity the summand is
+for $\sigma$-like bonds. With $\varepsilon$ the usual ellipticity\cite{bader1983} the summand is
 $\varepsilon/(1+\varepsilon)$, which orders the voxels as $\varepsilon$ does and stays finite
 where $\lambda_2\to0$. It is a voxel average over the bond region, not the ellipticity at the
 bond critical points.
@@ -235,7 +238,7 @@ interstitial region are, in absolute terms and relative to the mean density.
 \item \dn{T_eigenvalues_t1}, \dn{_t2}, \dn{_t3}, \dn{charge_FA}: whether the density gradient
 prefers some directions; $T$ has trace one and all eigenvalues equal $\tfrac13$ for a cubic
 crystal, where the fractional anisotropy is zero.
-\item \dn{shannon_entropy}, \dn{disequilibrium}, \dn{LMC_complexity}: how uniformly the charge
+\item \dn{shannon_entropy}, \dn{disequilibrium}, \dn{LMC_complexity}\cite{shannon1948,lopezruiz1995}: how uniformly the charge
 fills the cell. $S$ is zero and $D$ is one for a uniform density; $S$ falls and $D$ grows as
 the charge is localized, and $C$ combines the two. Points with $\rho\le0$, which occur in PAW
 pseudo-densities (Section~\ref{si:chgcar}), contribute nothing.
@@ -384,7 +387,7 @@ interface reproduce their stored or computed values to round-off.}
 \section{\rev{Predicted densities}}
 \label{si:ml}
 
-\paragraph{Density model.} The ChargE3Net architecture is used unchanged
+\paragraph{Density model.} The ChargE3Net architecture\cite{koker2024} is used unchanged
 (three interaction layers, $l_{\max}=4$, 4\,\AA{} cutoff; 1.9 million
 parameters). \rev{The network was fine-tuned from the published Materials
 Project checkpoint (Section~3.2 of the main text) with the Adam optimizer and the mean
@@ -430,11 +433,11 @@ values span two to six decades.}
 
 \rev{\subsection{Targets and split}}
 
-\paragraph{Targets.} All targets were downloaded from the Materials Project
+\paragraph{Targets.} All targets were downloaded from the Materials Project\cite{jain2013}
 (database version 2026.04.13) for the same material identifiers; the moduli are
 the Voigt--Reuss--Hill averages. Elastic data were kept only where $K$ and
 $G$ lie between 0 and 1000\,GPa and equal the values in the dataset of Kumar
-et~al.\ (J.\ Chem.\ Inf.\ Model.\ 66, 7113, 2026) to 0.001\,GPa (6,000
+et~al.\cite{kumar2026} to 0.001\,GPa (6,000
 materials), and $C_{11}$, $C_{12}$ and $C_{44}$ only where the stiffness tensor
 is mechanically stable, with its smallest eigenvalue above 1\,GPa (5,791). The
 direct-gap label is defined only for materials with a gap (1,836). \rev{The
@@ -462,8 +465,7 @@ cohesive energy, and a higher one than all five for the band gap.}
 \paragraph{Comparison of Table~4.} For the comparison of Table~4 of the main text, LightGBM models
 were trained with the same protocol \rev{on the split and target values of Kumar
 et~al.\ (Section~4 of the main text); their Debye temperature is given for 4,903
-materials and equals the Materials Project value for all of them.} For the same comparison we trained MatTen (Wen et~al., Digital
-Discovery 3, 869, 2024) with its published code on the same split and target
+materials and equals the Materials Project value for all of them.} For the same comparison we trained MatTen\cite{wen2024} with its published code on the same split and target
 values, one model with a scalar output per target, with the Adam optimizer
 (learning rate 0.01, weight decay $10^{-5}$), batches of 32 structures, at most
 300 epochs with early stopping on the validation error (patience 150), and the
@@ -475,7 +477,7 @@ checkpoint with the lowest validation error.
 imputation, standardization, penalty from $10^{-3}$ to $10^{3}$ (13 values)
 chosen on the validation set. Random forests: 500 trees, $\frac13$ of the
 features per split for regression and $\sqrt{n}$ for classification, median
-imputation. LightGBM: missing values handled natively; 50 Optuna TPE trials
+imputation. LightGBM: missing values handled natively; 50 Optuna\cite{akiba2019} TPE trials
 (sampler seed 0) over learning rate 0.01--0.1 (log), 7--127 leaves (log),
 minimum leaf size 5--100 (log), feature fraction 0.3--1, bagging fraction
 0.5--1 and $L_1$, $L_2$ penalties $10^{-8}$--10 (log); objective the squared
@@ -484,7 +486,7 @@ rounds without improvement on the validation set, at most 10,000 rounds.
 $\log_{10}$ was applied to the refractive index. \rev{The LightGBM models of the cohesive energy and the Cahill conductivity
 reached or nearly reached the cap of 10,000 rounds for four and three of the five seeds, so
 a larger cap could improve them slightly. SHAP values are the exact tree
-contributions of LightGBM, averaged over the seeds; the ranking of the
+contributions\cite{lundberg2020} of LightGBM, averaged over the seeds; the ranking of the
 descriptors for Fig.~3 of the main text and for the top-ten models uses the
 training set, all other SHAP values the test set.}
 
@@ -552,5 +554,7 @@ with this share (Spearman rank correlation 0.63). The same 5 descriptors account
 for 33 to 62\% of the difference between the two predictions, measured as the
 mean absolute change of each descriptor's SHAP value between the two routes.}
 
+
+\bibliography{references}
 
 \end{document}
