@@ -1,0 +1,896 @@
+% Options for packages loaded elsewhere
+\PassOptionsToPackage{unicode}{hyperref}
+\PassOptionsToPackage{hyphens}{url}
+%
+\documentclass[
+]{article}
+\usepackage{amsmath,amssymb}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{textcomp} % provide euro and other symbols
+\else % if luatex or xetex
+  \usepackage{unicode-math} % this also loads fontspec
+  \defaultfontfeatures{Scale=MatchLowercase}
+  \defaultfontfeatures[\rmfamily]{Ligatures=TeX,Scale=1}
+\fi
+\usepackage{lmodern}
+\ifPDFTeX\else
+  % xetex/luatex font selection
+\fi
+% Use upquote if available, for straight quotes in verbatim environments
+\IfFileExists{upquote.sty}{\usepackage{upquote}}{}
+\IfFileExists{microtype.sty}{% use microtype if available
+  \usepackage[]{microtype}
+  \UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts
+}{}
+\makeatletter
+\@ifundefined{KOMAClassName}{% if non-KOMA class
+  \IfFileExists{parskip.sty}{%
+    \usepackage{parskip}
+  }{% else
+    \setlength{\parindent}{0pt}
+    \setlength{\parskip}{6pt plus 2pt minus 1pt}}
+}{% if KOMA class
+  \KOMAoptions{parskip=half}}
+\makeatother
+\usepackage{xcolor}
+\usepackage{longtable,booktabs,array}
+\usepackage{calc} % for calculating minipage widths
+% Correct order of tables after \paragraph or \subparagraph
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd\longtable{\par}{\if@noskipsec\mbox{}\fi\par}{}{}
+\makeatother
+% Allow footnotes in longtable head/foot
+\IfFileExists{footnotehyper.sty}{\usepackage{footnotehyper}}{\usepackage{footnote}}
+\makesavenoteenv{longtable}
+\setlength{\emergencystretch}{3em} % prevent overfull lines
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\setcounter{secnumdepth}{3} % remove section numbering
+\ifLuaTeX
+  \usepackage{selnolig}  % disable illegal ligatures
+\fi
+\usepackage{bookmark}
+\IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
+\urlstyle{same}
+\hypersetup{
+  pdftitle={Critical Review of the Pydemi Manuscript},
+  hidelinks,
+  pdfcreator={LaTeX via pandoc}}
+
+\title{Critical Review of the Pydemi Manuscript}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\textbf{Assessment of the main manuscript and Supporting Information}
+
+Scope: Scientific significance, descriptor methodology, density
+prediction, machine-learning validation, figures, Supporting
+Information, reproducibility, and presentation.
+
+\section{1. Overall assessment}\label{overall-assessment}
+
+Pydemi has the potential to make a useful contribution as a
+computational materials science tool. Its central contribution is not
+simply the prediction accuracy of the machine-learning (ML) models.
+Rather, it is the development of a systematic, fixed-length descriptor
+framework that extracts physically meaningful information from
+electronic charge densities and makes that information usable in
+large-scale materials-property prediction workflows.
+
+The manuscript brings together four complementary contributions:
+
+\begin{itemize}
+\item
+  Development of 54 charge-density descriptors grouped into bonding,
+  structural, and site-heterogeneity categories.
+\item
+  Implementation of the descriptors in a Python package with a graphical
+  user interface.
+\item
+  Integration of ChargE3Net to predict charge density directly from
+  crystal structure.
+\item
+  Demonstration of the descriptors for predicting 17 materials
+  properties.
+\end{itemize}
+
+The overall structure and central concept should be retained. The main
+opportunity is to strengthen the physical justification and validation
+of the descriptor framework, improve the interpretation of the ML
+results, and make the scope and limitations of the predicted-density
+workflow more precise. The manuscript should present the physical
+descriptor framework as its principal scientific contribution, with the
+software and ML demonstrations supporting that contribution.
+
+\section{2. Major scientific issues}\label{major-scientific-issues}
+
+\subsection{2.1 Physical significance and novelty of the
+descriptors}\label{physical-significance-and-novelty-of-the-descriptors}
+
+Priority: Very high. \textcolor{blue}{Ignore now.}
+
+The manuscript introduces 54 descriptors in three categories: bonding,
+structural, and site heterogeneity. Twenty-five are selected for the
+property-prediction exercise. Although the individual quantities are
+physically motivated, the distinction between Pydemi and established
+charge-density analysis methods needs to be made more explicit.
+
+A reviewer may ask what is fundamentally new compared with Bader
+analysis, QTAIM, ELF, and NCI. Pydemi should not be presented as
+replacing these methods. Its contribution is the systematic reduction of
+electronic charge-density information into a consistent, fixed-length,
+physically interpretable representation that can be used directly in ML
+workflows.
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2500}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2500}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2500}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2500}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Method}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Primary information}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Typical output}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Relevance to large-scale ML}
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Bader analysis & Atomic charge and volume & Atom-resolved quantities &
+Often requires aggregation or further processing \\
+QTAIM & Bond critical points and atomic basins & Variable-length
+topological quantities & Requires aggregation into fixed-length
+features \\
+ELF & Electron localization & Three-dimensional field & Requires further
+processing \\
+NCI & Weak-interaction regions & Spatial interaction information &
+Requires aggregation \\
+Pydemi & Bonding, density topology, structural distribution, and site
+heterogeneity & Fixed-length descriptors & Designed for direct use in
+ML \\
+\end{longtable}
+
+Recommendation: Add this comparison, or a concise version of it, to the
+Introduction. Emphasize the combination of physical interpretability,
+fixed-length output, and applicability to large datasets.
+
+\subsection{2.2 Justification for the selected 25
+descriptors}\label{justification-for-the-selected-25-descriptors}
+
+Priority: Very high. \textcolor{blue}{Add a schematic diagram.}
+
+The manuscript removes 20 of the 54 descriptors because of strong
+correlations and then selects 25 of the remaining 34 using SHAP
+importance. This is reasonable for the reported prediction tasks, but
+the manuscript should distinguish two objectives:
+
+\begin{itemize}
+\item
+  A general-purpose charge-density descriptor library: the complete set
+  of 54 descriptors.
+\item
+  A property-informed compact representation: the selected set of 25
+  descriptors used in the ML demonstrations.
+\end{itemize}
+
+The final 25 descriptors should not be described as a universally
+optimal representation. Their selection is informed by the particular
+collection of 17 target properties.
+
+Recommended analysis: compare models using (i) all 54 descriptors, (ii)
+the 34 descriptors after correlation filtering, (iii) the selected 25
+descriptors, and (iv) the ten most important descriptors for each
+property. The manuscript already reports useful comparisons between the
+34- and 25-descriptor models; these should be highlighted. State that
+there is no single universally optimal ten-descriptor subset because the
+selected features depend on the target property.
+
+\subsection{2.3 Physical interpretation of individual
+descriptors}\label{physical-interpretation-of-individual-descriptors}
+
+Priority: High. Several interpretations should be qualified to avoid assigning a descriptor a more specific physical meaning than it can support. \textcolor{blue}{Let me check}
+
+\begin{itemize}
+\item
+  Interstitial charge fraction: A higher value indicates a greater
+  proportion of charge outside the defined atomic-core and bonding
+  regions. It may be associated with charge delocalization, but should
+  not be equated directly with metallicity. Atomic radii, packing, and
+  the chosen partition also influence it.
+\item
+  Laplacian-based descriptors: Negative Laplacian identifies regions of
+  local charge concentration. Local concentration is not necessarily
+  synonymous with covalent bonding. Distinguish local charge
+  concentration, charge accumulation in bonding regions, and electron
+  localization.
+\item
+  NCI descriptors: Clarify that the NCI region is defined operationally
+  using the reduced density gradient and density thresholds. The sign of
+  the second Hessian eigenvalue, should be interpreted carefully;
+  NCI descriptors do not provide a complete characterization of all
+  non-covalent interactions.
+\item
+  Interstitial potential minimum: This quantity is sensitive to the
+  electrostatic reference and the definition of the interstitial region.
+  With the cell-averaged potential set to zero, it is best interpreted
+  as an indicator of the interstitial electrostatic environment, not as
+  a direct measure of charge transfer.
+\end{itemize}
+
+These changes require careful wording rather than new calculations.
+
+\subsection{2.4 Sensitivity to the atomic
+partition}\label{sensitivity-to-the-atomic-partition}
+
+Priority: High. \textcolor{blue}{Shubham: keep this ready}.
+
+The core and outer radii are defined as r\_core = a R\_i and r\_outer =b R\_i, with a = 0.79 and b = 1.14. The parameters are obtained from percentiles of normalized nearest-neighbour distances. This is practical, but it introduces a degree of arbitrariness.
+
+A reviewer may ask whether the descriptor values and ML results depend strongly on these choices. A sensitivity analysis on a representative subset is recommended. For example, test a = 0.75, 0.79, 0.83 and b = 1.10, 1.14, 1.18.
+
+Report changes in descriptor values, material rankings, and---if computationally feasible---property-prediction performance. A small representative analysis is sufficient if the rankings and conclusions are stable.
+
+\subsection{2.5 Generalizability of the ML
+models}\label{generalizability-of-the-ml-models}
+
+Priority: Very high. \textcolor{blue}{Ignore now.}
+
+Five random splits demonstrate that the reported performance is not
+overly sensitive to the particular random test set. However, random
+splitting does not establish generalization to chemically or
+structurally distinct materials. Related compounds, polymorphs, or
+materials with similar compositions may occur in both training and test
+sets.
+
+Recommended improvement: add a composition-grouped or
+chemical-system-grouped split, keeping materials from a given chemical
+system entirely in either training or test data. A structural-prototype
+grouping is another option. This would test whether the descriptors
+generalize to chemical or structural families absent from training.
+
+If this additional calculation is not feasible, explicitly acknowledge
+the limitation and avoid presenting random-split performance as proof of
+generalization to unseen chemical systems.
+
+\subsection{2.6 ChargE3Net pretraining and possible data
+overlap}\label{charge3net-pretraining-and-possible-data-overlap}
+
+Priority: Very high. \textcolor{red}{Rewrite it in Red, so that I can easily check.}
+
+The manuscript reports fine-tuning ChargE3Net using the present dataset,
+with 5,152 training, 302 validation, and 605 testing structures. The
+initial ChargE3Net checkpoint was, however, trained on Materials Project
+charge densities, and the present structures also originate from the
+Materials Project.
+
+It is therefore important to establish whether the 605 test structures
+were included in the original ChargE3Net pretraining dataset. A
+structure can be unseen during fine-tuning but still have appeared
+during pretraining.
+
+Recommended actions:
+
+\begin{itemize}
+\item
+  Check overlap between the original ChargE3Net training data and the
+  present test structures.
+\item
+  Report the overlap explicitly if the information is available.
+\item
+  If the original training set cannot be reconstructed, acknowledge this
+  limitation.
+\item
+  Reconsider any statement that the density model has never seen the
+  test structures unless this can be established across all training
+  stages.
+\end{itemize}
+
+\subsection{2.7 DFT convergence of the charge
+densities}\label{dft-convergence-of-the-charge-densities}
+
+Priority: High. \textcolor{red}{Check this and correct if necessary.}
+
+The Supporting Information reports that 221 of 4,901 calculations with
+available OUTCAR files stopped after reaching the maximum of 200
+electronic iterations without satisfying the specified energy criterion.
+These densities were retained. This disclosure is appropriate, but an
+additional sensitivity check is recommended.
+
+Repeat the descriptor analysis and, if feasible, the property-prediction
+analysis after excluding these 221 structures. Determine whether the
+descriptor distributions, correlations, and ML scores change
+appreciably. Also distinguish verified computational settings from
+settings inferred for calculations without an available OUTCAR.
+
+\section{3. Descriptor methodology: additional technical
+issues}\label{descriptor-methodology-additional-technical-issues}
+
+\subsection{3.1 Percolation descriptors and cell
+dependence}\label{percolation-descriptors-and-cell-dependence}
+\textcolor{red}{Please check this; I do not follow.}
+
+The manuscript acknowledges that directional percolation descriptors
+depend on the choice of cell vectors. Relabelling the vectors can change
+directional values even if an anisotropy measure remains unchanged.
+
+The text should distinguish invariance under rigid rotation of the
+structure from invariance under changes in the crystallographic basis;
+these are not equivalent. Explain why the final 25-descriptor set
+retains the percolation densities along b and c rather than all three
+directions. The Supporting Information notes that the percolation
+densities along a and b are strongly correlated for much of the dataset;
+this selection argument should be made more visible in the main text.
+
+\subsection{3.2 Negative charge density in PAW
+calculations}\label{negative-charge-density-in-paw-calculations}
+
+\textcolor{blue}{Ignore now.}
+The Supporting Information appropriately discusses negative values in
+the CHGCAR pseudo-valence density. The minimum-density descriptor can be
+particularly sensitive to the pseudization procedure. State explicitly
+that $\rho\_min$ is a numerical- and pseudopotential-sensitive descriptor and
+should not automatically be interpreted as a physical measure of the
+emptiness of a region.
+
+Consider checking the sensitivity of selected descriptors to the use of
+raw density versus density clipped at zero. This would establish whether
+negative regions influence descriptors beyond the minimum-density
+quantity.
+
+\subsection{3.3 Numerical validation versus physical
+validation}\label{numerical-validation-versus-physical-validation}
+
+\textcolor{blue}{Good suggestion, see if we can do for the first three.}
+
+The numerical tests---supercell construction, translation and rotation,
+analytical derivatives, partitioning, model densities, CHGCAR reading,
+ChargE3Net implementation, and software testing---are a strength. They
+establish implementation consistency, but do not alone establish
+physical meaning for real materials.
+
+Add a few physically motivated examples, preferably in one figure:
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Material class}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Expected behaviour to discuss}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Relevant descriptors}
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Simple metals & Extended and connected charge density & Interstitial
+fraction; percolation density \\
+Ionic compounds & Charge concentrated around ions & Bond-region
+fraction; interstitial density \\
+Covalent solids & Charge accumulation between atoms & Bond-midpoint
+density; Laplacian descriptors \\
+Layered materials & Directional charge distribution & Percolation
+anisotropy; gradient-direction tensor \\
+Electrides & Interstitial electron localization & Non-nuclear maxima;
+interstitial descriptors \\
+\end{longtable}
+
+\section{4. Machine-learning results and
+interpretation}\label{machine-learning-results-and-interpretation}
+
+\subsection{4.1 Nature and dependence of the target
+properties}\label{nature-and-dependence-of-the-target-properties}
+
+\textcolor{blue}{Ignore now.}
+
+The manuscript predicts 17 properties, including elastic moduli and
+constants, Debye temperature, sound velocities, minimum thermal
+conductivities, formation and cohesive energies, band gap, and
+refractive index. The reported regression R² values are between 0.83 and
+0.96, with strong metallicity classification performance.
+
+Not all targets are independent. Debye temperature is related to elastic
+properties, sound velocities, and atomic density. Sound velocities
+depend on elastic moduli and density. Clarke and Cahill minimum thermal
+conductivity estimates depend on quantities such as sound velocities and
+atomic density.
+
+Add a short discussion distinguishing independently calculated targets
+from quantities derived using other physical properties. Retain all
+targets, but explain that the framework captures information relevant to
+several interconnected property classes. Refer to the thermal targets as
+minimum thermal-conductivity estimates from the Clarke and Cahill
+models, rather than implying that experimentally measured thermal
+conductivity is predicted.
+
+\subsection{4.2 Comparison with existing ML
+models}\label{comparison-with-existing-ml-models}
+
+\textcolor{blue}{Ignore now.}
+
+Table 4 is an important part of the paper. Pydemi descriptors with
+LightGBM achieve R² values of 0.95, 0.90, and 0.92 for bulk, shear, and
+Young\textquotesingle s moduli, respectively; the corresponding MatTen
+values are 0.93, 0.84, and 0.88. For the energy target, MatTen performs
+better (0.99 versus 0.90), while the Debye-temperature performance is
+comparable (0.91 versus 0.91).
+
+Avoid a blanket statement that Pydemi is superior to graph-based or
+density-based models. Emphasize that a compact, physically interpretable
+representation is competitive with more complex representations; it
+performs better for the three reported elastic moduli, is comparable for
+Debye temperature, and is less accurate for the energy target. The fact
+that the models are compared on the same structures and split is
+valuable and should be stated clearly.
+
+\subsection{4.3 SHAP interpretation}\label{shap-interpretation}
+
+\textcolor{red}{Good suggestion, implement it.}
+
+Figure 3 identifies recurring descriptors, including NCI volume
+fraction, Shannon entropy, mean interstitial density, mean bond-midpoint
+density, interstitial charge fraction, and mean squared charge distance.
+This is potentially one of the most interesting scientific outcomes.
+
+A SHAP ranking alone does not establish a physical mechanism. For
+example, if NCI volume fraction is important for bulk modulus, readers
+should see whether increasing that descriptor generally increases or
+decreases the model prediction.
+
+Add SHAP dependence plots for three representative properties: bulk
+modulus, formation energy, and band gap. Explain that SHAP values
+indicate predictive contribution, not causality. Correlated descriptors
+can share or redistribute feature importance.
+
+\subsection{4.4 Classification results}\label{classification-results}
+
+\textcolor{blue}{I will write this.}
+
+The metallicity classification is excellent, with ROC-AUC close to 0.99.
+The direct/indirect band-gap classification is more challenging, with
+ROC-AUC around 0.73. This need not be presented as a weakness; it can
+illustrate the limitations of global scalar charge-density descriptors
+for distinguishing band-structure details.
+
+Where possible, report balanced accuracy, precision, and recall for both
+classes, in addition to ROC-AUC and confusion matrices. Explain that the
+direct/indirect classification is performed only for materials with a
+non-zero band gap.
+
+\subsection{4.5 Ten-descriptor result}\label{ten-descriptor-result}
+
+\textcolor{blue}{I will write this.}
+
+The finding that ten descriptors perform almost as well as all 25 is
+important and deserves greater prominence. It suggests that compact,
+property-specific representations may be possible. State clearly that
+the selected ten descriptors differ between properties and that no
+single universally optimal ten-descriptor subset is implied.
+
+\subsection{4.6 Five random splits and hyperparameter
+reuse}\label{five-random-splits-and-hyperparameter-reuse}
+
+\textcolor{blue}{Ignore.}
+
+The Supporting Information indicates that hyperparameters selected for
+the original split are reused for the five additional random splits
+rather than being tuned independently. This is computationally
+efficient, but the random splits are not fully independent of the
+original tuning procedure.
+
+Either repeat hyperparameter optimization for each split, or retain the
+present analysis and describe it as a robustness test using fixed
+hyperparameters. The original held-out 605-material test set should
+remain the primary independent evaluation.
+
+\section{5. Predicted charge density}\label{predicted-charge-density}
+
+The integration of ChargE3Net is one of the strongest aspects of the
+work. It makes the package more practical by providing a route to
+calculate descriptors without performing a new self-consistent DFT
+calculation. The reported density prediction results are encouraging,
+and the comparison of descriptors obtained from DFT and predicted
+densities is an appropriate validation strategy.
+
+\subsection{5.1 Report descriptor errors beyond rank
+correlation}\label{report-descriptor-errors-beyond-rank-correlation}
+
+\textcolor{blue}{Ignore.}
+
+The current comparison emphasizes Spearman rank correlation. Supplement
+it with mean absolute error for each descriptor, median absolute
+percentage error where meaningful, and a measure of systematic bias.
+Identify descriptors for which rank correlation is high but numerical
+agreement is poor. Two descriptors may rank materials similarly while
+having systematically different numerical values.
+
+\subsection{5.2 Explain the less accurately reproduced
+descriptors}\label{explain-the-less-accurately-reproduced-descriptors}
+
+\textcolor{blue}{Ignore.}
+
+The five descriptors with relatively poor transferability from predicted
+density should be discussed explicitly. Second derivatives amplify small
+density errors, while anisotropy measures can be sensitive to small
+changes when values are clustered. A concise table can summarize the
+descriptor category, source of error, and practical consequence. Advise
+users to prefer DFT-derived values for these descriptors when accurate
+ranking of individual materials is important.
+
+\subsection{5.3 Qualify the claim that DFT is
+unnecessary}\label{qualify-the-claim-that-dft-is-unnecessary}
+
+\textcolor{blue}{I will write this.}
+
+The statement that self-consistent DFT is not needed is too broad. The
+results show that predicted density can substitute for DFT density for
+many descriptors and properties within the tested dataset. Limitations
+include the training domain, element coverage, reduced accuracy for some
+materials (particularly those containing lanthanides and actinides), and
+weaker reproduction of five descriptors.
+
+Suggested wording: ``For materials within the training domain, the
+predicted charge density provides an efficient alternative to a
+self-consistent DFT charge density for evaluating most of the
+descriptors and predicting the properties considered here.''
+
+\section{6. Supporting Information: specific
+improvements}\label{supporting-information-specific-improvements}
+
+\textcolor{blue}{Check this.}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Section}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Current content}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Suggested improvement}
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+S1 & Dataset and computational cost & Provide more explicit DFT
+convergence and PAW dataset information. \\
+S2 & Definitions of all 54 descriptors & Add a concise physical
+interpretation and limitations column. \\
+S2.4 & Negative density in CHGCAR & Add sensitivity analysis using
+clipped and unclipped density. \\
+S3 & Numerical validation & Include a few physical validation
+examples. \\
+S4 & Predicted-density accuracy & Report absolute descriptor errors in
+addition to rank correlations. \\
+S5.1 & Targets and splits & Distinguish independent targets from derived
+quantities. \\
+S5.2 & Training & Clarify the fixed-hyperparameter random-split
+protocol. \\
+S5.3 & Correlated descriptors & Explain the effect of descriptor
+reduction on model interpretation. \\
+S5.4 & Properties from predicted densities & Discuss properties most
+affected by density-prediction errors. \\
+\end{longtable}
+
+For Section S2, add a ``Physical interpretation / expected behaviour''
+column to the descriptor reference table. This would help users
+understand why each descriptor is useful, not merely how it is
+calculated.
+
+\section{7. Figures and tables}\label{figures-and-tables}
+
+\textcolor{blue}{Check the suggestions.}
+
+\subsection{Figure 1: Pydemi workflow}\label{figure-1-pydemi-workflow}
+
+Retain the figure. Distinguish visually between the DFT-CHGCAR route and
+the ML-predicted-density route throughout the workflow so that the two
+operating modes are immediately clear.
+
+\subsection{Figure 2: Descriptors from predicted
+densities}\label{figure-2-descriptors-from-predicted-densities}
+
+Retain the figure. Consider visually identifying the five descriptors
+with weaker transferability, using a different marker or background
+shading. The distinction between descriptors with reliable and less
+reliable transferability deserves emphasis.
+
+\subsection{Figure 3: SHAP importance}\label{figure-3-shap-importance}
+
+Improve readability by increasing font sizes, making domain colours more
+distinguishable, identifying frequently occurring descriptors, and
+clarifying what dot size represents. Consider placing three SHAP
+dependence plots in the Supporting Information.
+
+\subsection{Figure 4: Prediction
+accuracy}\label{figure-4-prediction-accuracy}
+
+Retain the comparison between 25 and ten descriptors. It communicates
+the compactness of the representation effectively.
+
+\subsection{Figure 5: Properties from predicted
+densities}\label{figure-5-properties-from-predicted-densities}
+
+The figure is scientifically important but visually crowded. Consider
+moving the classification results to a supplementary figure. The main
+figure should emphasize the comparison between properties predicted from
+DFT-derived and ChargE3Net-derived densities.
+
+\subsection{Figure 6: Graphical
+interface}\label{figure-6-graphical-interface}
+
+Retain the figure, but ensure that the screenshot is large enough to
+demonstrate functionality. A useful addition would be an example of the
+same material processed through both input routes, followed by a
+comparison of the resulting descriptors.
+
+\section{8. Section-by-section revision
+strategy}\label{section-by-section-revision-strategy}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Manuscript section}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Recommended action}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Priority}
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Abstract & Clarify the principal novelty and qualify the claim about
+eliminating DFT. & High \\
+Introduction & Strengthen comparison with established charge-density
+analysis methods. & Very high \\
+Section 2: Methodology & Justify the atomic partition and discuss
+sensitivity. & High \\
+Section 3.1: Descriptors & Strengthen physical interpretation;
+distinguish the 54 and 25 descriptors. & Very high \\
+Section 3.2: Predicted density & Clarify pretraining overlap and
+descriptor-specific errors. & Very high \\
+Section 4.1: Data and protocol & Clarify target dependencies and split
+methodology. & High \\
+Section 4.2: Results & Improve physical interpretation of SHAP results.
+& Very high \\
+Section 5: Software & Retain structure and improve demonstration of
+practical utility. & Medium \\
+Conclusions & Emphasize interpretability, compactness, and limitations.
+& High \\
+\end{longtable}
+
+\textcolor{blue}{Check the suggestions.}
+
+\subsection{8.1 Abstract}\label{abstract}
+
+The Abstract is generally well written. Emphasize that the descriptors
+capture complementary aspects of charge density and qualify the claim
+that DFT is unnecessary. The Abstract should communicate, in order: why
+interpretable charge-density representations are needed; what Pydemi
+provides; and what the ML and predicted-density results demonstrate.
+Avoid overloading it with the full descriptor list.
+
+\subsection{8.2 Introduction}\label{introduction}
+
+Add a paragraph immediately before introducing Pydemi that distinguishes
+conventional density-analysis tools from the proposed fixed-length
+descriptor framework. Explain that learned density representations can
+be accurate but difficult to interpret, while conventional
+electronic-structure analysis often produces variable-length or
+structure-specific outputs. Pydemi aims to bridge these approaches.
+
+\subsection{8.3 Methodology}\label{methodology}
+
+The methodology is technically detailed; avoid expanding it
+unnecessarily. Add a concise explanation of why the chosen atomic
+partition is suitable for the intended purpose and acknowledge that the
+descriptors depend on this partition.
+
+\subsection{8.4 Descriptor section}\label{descriptor-section}
+
+Consider organizing the physical discussion under three subsections: (i)
+bonding descriptors, covering charge localization/delocalization,
+bond-region accumulation, Laplacian, NCI, and electrostatic quantities;
+(ii) structural descriptors, covering connectivity, anisotropy, and
+density distribution; and (iii) site-heterogeneity descriptors, covering
+variations in local bonding environments and within-/between-element
+variations. Retain the existing tables.
+
+\subsection{8.5 Property-prediction
+section}\label{property-prediction-section}
+
+Retain the overall organization but expand the physical interpretation.
+Discuss why NCI volume fraction, Shannon entropy, and interstitial
+charge density may contain information relevant to elastic and thermal
+properties. Present these as interpretations of statistical
+associations, not as established causal mechanisms.
+
+\subsection{8.6 Conclusions}\label{conclusions}
+
+Emphasize four points: Pydemi provides a fixed-length, physically
+interpretable representation of charge density; the descriptors capture
+complementary aspects of bonding, structural distribution, and local
+heterogeneity; the compact representation provides competitive
+property-prediction performance; and ML-predicted charge densities offer
+an efficient alternative for evaluating most descriptors. Acknowledge
+limitations related to the training domain, density-prediction accuracy,
+and cell-dependent directional descriptors.
+
+\section{9. Additional technical and editorial
+corrections}\label{additional-technical-and-editorial-corrections}
+
+\textcolor{blue}{Ignore.}
+
+\begin{itemize}
+\item
+  Dataset reproducibility: Provide a machine-readable supplementary file
+  containing material identifier, PAW dataset name, valence electron
+  count, DFT convergence status, and charge-density file identifier.
+\item
+  DFT convergence: Quantify the effect of excluding the 221
+  non-converged calculations; disclosure alone does not establish that
+  their inclusion is harmless.
+\item
+  Computational cost: Specify processor model and relevant hardware, and
+  state whether timing includes file reading, derivative calculations,
+  and descriptor evaluation.
+\item
+  Software documentation: Include installation instructions, a
+  single-CHGCAR Python example, batch-processing example, CIF/ChargE3Net
+  example, explanation of undefined descriptors and flags, and
+  ChargE3Net computational requirements.
+\item
+  Terminology: Consistently distinguish charge localization from
+  electron localization; charge concentration from covalent bonding;
+  interstitial charge from metallic charge; prediction accuracy from
+  physical interpretability; and rotational invariance from
+  crystallographic-basis invariance.
+\end{itemize}
+
+\textcolor{blue}{Ignore rest of the document.}
+
+\section{10. Priorities before
+submission}\label{priorities-before-submission}
+
+\subsection{Group A --- Essential
+improvements}\label{group-a-essential-improvements}
+
+\begin{itemize}
+\item
+  Clarify the novelty of Pydemi relative to Bader, QTAIM, ELF, and NCI
+  approaches.
+\item
+  Explain the distinction between the complete 54-descriptor library and
+  the selected 25-descriptor subset.
+\item
+  Establish whether ChargE3Net pretraining included any present test
+  structures.
+\item
+  Strengthen the physical interpretation of the descriptors.
+\item
+  Clarify the limitations of random splitting and ML generalizability.
+\item
+  Investigate the effect of the 221 non-converged DFT calculations.
+\item
+  Qualify the claim that DFT calculations are unnecessary.
+\end{itemize}
+
+\subsection{Group B --- Strongly
+recommended}\label{group-b-strongly-recommended}
+
+\begin{itemize}
+\item
+  Perform sensitivity analysis of the atomic partition parameters.
+\item
+  Add physical examples illustrating descriptors for representative
+  materials.
+\item
+  Add SHAP dependence plots for three representative properties.
+\item
+  Report numerical descriptor errors in addition to Spearman
+  correlations.
+\item
+  Clarify relationships between the 17 target properties.
+\item
+  Improve discussion of percolation descriptors and
+  crystallographic-basis dependence.
+\end{itemize}
+
+\subsection{Group C --- Presentation
+improvements}\label{group-c-presentation-improvements}
+
+\begin{itemize}
+\item
+  Improve Figure 3 readability.
+\item
+  Simplify Figure 5.
+\item
+  Add a comparative table of existing charge-density analysis
+  approaches.
+\item
+  Improve the descriptor reference table in the Supporting Information.
+\item
+  Provide more complete information about the DFT dataset and PAW
+  potentials.
+\end{itemize}
+
+\section{11. Final assessment}\label{final-assessment}
+
+Pydemi is a promising paper with a meaningful methodological
+contribution. Three aspects are particularly valuable:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\item
+  The systematic development of physically interpretable charge-density
+  descriptors. This is the central contribution and should receive
+  greater emphasis.
+\item
+  The integration of ChargE3Net, which makes the approach more practical
+  by enabling descriptor evaluation without a new self-consistent DFT
+  calculation for materials within the model\textquotesingle s domain.
+\item
+  The demonstration that a relatively small number of physically
+  meaningful descriptors can compete with more complicated ML
+  representations for several materials properties.
+\end{enumerate}
+
+A large number of new calculations is not necessary by default. The
+existing work is substantial. A few carefully selected validation
+exercises would be more valuable than adding another collection of ML
+models.
+
+The paper should not be positioned primarily as another ML package for
+predicting materials properties. A more compelling identity is that
+Pydemi provides a systematic way of converting electronic charge density
+into physically interpretable information that can subsequently be used
+for materials modelling and discovery.
+
+Recommended order of work:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\setcounter{enumi}{3}
+\item
+  Resolve the ChargE3Net pretraining/test-set overlap question.
+\item
+  Perform the DFT convergence sensitivity check.
+\item
+  Perform the atomic-partition sensitivity analysis.
+\item
+  Strengthen the physical interpretation and comparison with established
+  methods.
+\item
+  Refine the ML validation and discussion.
+\item
+  Revise the figures and writing.
+\end{enumerate}
+
+Overall recommendation: retain the manuscript structure and most
+existing figures and tables. Concentrate the revision on strengthening
+the scientific arguments, validating the most consequential assumptions,
+and making the claims appropriately precise.
+
+\end{document}
