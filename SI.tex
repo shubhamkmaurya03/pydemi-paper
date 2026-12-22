@@ -137,7 +137,7 @@ $e$ and $\bar X$ the mean over all sites.}
 
 \begin{table}[H]
 \centering\footnotesize
-\caption{\rev{Bonding descriptors.}}
+\caption{\rev{Bonding descriptors. The 13 marked with $^{*}$ are among the 25 used in the property models of the main text.}}
 \label{tab:si_def_bond}
 \renewcommand{\arraystretch}{1.08}
 \begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.33\textwidth}>{\raggedright\arraybackslash}p{0.63\textwidth}@{}}
@@ -145,23 +145,40 @@ $e$ and $\bar X$ the mean over all sites.}
 Variable name & Formula \\
 \midrule
 \dn{m1} & $m_1=\sum_k\rho_k r_k/\sum_k\rho_k$ \ [\AA] \\
-\dn{m2} & $m_2=\sum_k\rho_k r_k^2/\sum_k\rho_k$ \ [\AA$^2$] \\
-\dn{sigma_r2} & $\sigma_r^2=m_2-m_1^2$ \ [\AA$^2$] \\
+\midrule[0.2pt]
+\dn{m2}$^{*}$ & $m_2=\sum_k\rho_k r_k^2/\sum_k\rho_k$ \ [\AA$^2$] \\
+\midrule[0.2pt]
+\dn{sigma_r2}$^{*}$ & $\sigma_r^2=m_2-m_1^2$ \ [\AA$^2$] \\
+\midrule[0.2pt]
 \dn{f_core} & $\sum_{s_k\le a}\rho_k/\sum_k\rho_k$ \\
-\dn{f_bond} & $\sum_{a<s_k\le b}\rho_k/\sum_k\rho_k$ \\
-\dn{f_int} & $\sum_{s_k>b}\rho_k/\sum_k\rho_k$ \\
+\midrule[0.2pt]
+\dn{f_bond}$^{*}$ & $\sum_{a<s_k\le b}\rho_k/\sum_k\rho_k$ \\
+\midrule[0.2pt]
+\dn{f_int}$^{*}$ & $\sum_{s_k>b}\rho_k/\sum_k\rho_k$ \\
+\midrule[0.2pt]
 \dn{zeta} & $\zeta=1-\sum_k|\nabla\rho_k\cdot\hat{\mathbf u}_k|/\sum_k|\nabla\rho_k|$ \ [0--1] \\
-\dn{lnf} & $N_v^{-1}\sum_k\mathbf 1[\nabla^2\rho_k<0]$ \\
-\dn{lnf_charge_weighted} & $\sum_{\nabla^2\rho_k<0}\rho_k/\sum_k\rho_k$ \\
-\dn{lap_concentration_valence} & $\sum_{s_k>a,\,\nabla^2\rho_k<0}|\nabla^2\rho_k|\big/\sum_{s_k>a}|\nabla^2\rho_k|$ \\
-\dn{ellip_bond_bounded_avg} & $\mathrm{mean}_{a<s_k\le b,\ \lambda_{2,k}<0}\,(1-\lambda_{2,k}/\lambda_{1,k})$ \ [0--1) \\
-\dn{f_NCI} & $|\mathcal N|/N_v$ \\
+\midrule[0.2pt]
+\dn{lnf}$^{*}$ & $N_v^{-1}\sum_k\mathbf 1[\nabla^2\rho_k<0]$ \\
+\midrule[0.2pt]
+\dn{lnf_charge_weighted}$^{*}$ & $\sum_{\nabla^2\rho_k<0}\rho_k/\sum_k\rho_k$ \\
+\midrule[0.2pt]
+\dn{lap_concentration_valence}$^{*}$ & $\sum_{s_k>a,\,\nabla^2\rho_k<0}|\nabla^2\rho_k|\big/\sum_{s_k>a}|\nabla^2\rho_k|$ \\
+\midrule[0.2pt]
+\dn{ellip_bond_bounded_avg}$^{*}$ & $\mathrm{mean}_{a<s_k\le b,\ \lambda_{2,k}<0}\,(1-\lambda_{2,k}/\lambda_{1,k})$ \ [0--1) \\
+\midrule[0.2pt]
+\dn{f_NCI}$^{*}$ & $|\mathcal N|/N_v$ \\
+\midrule[0.2pt]
 \dn{NCI_attractive} & $|\{k\in\mathcal N:\lambda_{2,k}<0\}|/|\mathcal N|$ \\
-\dn{sign_lambda2_rho_mean} & $\mathrm{mean}_{k\in\mathcal N}\,\mathrm{sign}(\lambda_{2,k})\rho_k$ \ [e\,bohr$^{-3}$] \\
+\midrule[0.2pt]
+\dn{sign_lambda2_rho_mean}$^{*}$ & $\mathrm{mean}_{k\in\mathcal N}\,\mathrm{sign}(\lambda_{2,k})\rho_k$ \ [e\,bohr$^{-3}$] \\
+\midrule[0.2pt]
 \dn{V_spread} & $\mathrm{std}_i\,V(\mathbf R_i)$ over the atomic sites \ [eV] \\
-\dn{V_int_min} & $\min_{s_k>b}V_k$ \ [eV] \\
-\dn{rho_mid_mean} & $\mathrm{mean}_{ij}\,\rho\big(\tfrac12(\mathbf R_i+\mathbf R_j)\big)$ over the bonds $|\mathbf R_{ij}|\le1.1\,d_i$ \ [e\,\AA$^{-3}$] \\
-\dn{rho_mid_std} & $\mathrm{std}_{ij}\,\rho\big(\tfrac12(\mathbf R_i+\mathbf R_j)\big)$ over the same bonds \ [e\,\AA$^{-3}$] \\
+\midrule[0.2pt]
+\dn{V_int_min}$^{*}$ & $\min_{s_k>b}V_k$ \ [eV] \\
+\midrule[0.2pt]
+\dn{rho_mid_mean}$^{*}$ & $\mathrm{mean}_{ij}\,\rho\big(\tfrac12(\mathbf R_i+\mathbf R_j)\big)$ over the bonds $|\mathbf R_{ij}|\le1.1\,d_i$ \ [e\,\AA$^{-3}$] \\
+\midrule[0.2pt]
+\dn{rho_mid_std}$^{*}$ & $\mathrm{std}_{ij}\,\rho\big(\tfrac12(\mathbf R_i+\mathbf R_j)\big)$ over the same bonds \ [e\,\AA$^{-3}$] \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -198,26 +215,39 @@ interpolated) and how much it varies from bond to bond.
 
 \begin{table}[H]
 \centering\footnotesize
-\caption{\rev{Structural descriptors.}}
+\caption{\rev{Structural descriptors. The 7 marked with $^{*}$ are among the 25 used in the property models of the main text.}}
 \label{tab:si_def_struct}
 \renewcommand{\arraystretch}{1.08}
 \begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.33\textwidth}>{\raggedright\arraybackslash}p{0.63\textwidth}@{}}
 \toprule
 Variable name & Formula \\
 \midrule
-\dn{rho_perc_a}, \dn{_b}, \dn{_c} & $\rho_{\mathrm{perc},\alpha}=\max\{c:\{\rho>c\}$ has a cluster that winds around the cell along $\mathbf a_\alpha\}$ \ [e\,\AA$^{-3}$] \\
-\dn{perc_anisotropy} & $(\max_\alpha\rho_{\mathrm{perc},\alpha}-\min_\alpha\rho_{\mathrm{perc},\alpha})/\mathrm{mean}_\alpha\rho_{\mathrm{perc},\alpha}$ \\
+\dn{rho_perc_a}, \dn{_b}$^{*}$, \dn{_c}$^{*}$ & $\rho_{\mathrm{perc},\alpha}=\max\{c:\{\rho>c\}$ has a cluster that winds around the cell along $\mathbf a_\alpha\}$ \ [e\,\AA$^{-3}$] \\
+\midrule[0.2pt]
+\dn{perc_anisotropy}$^{*}$ & $(\max_\alpha\rho_{\mathrm{perc},\alpha}-\min_\alpha\rho_{\mathrm{perc},\alpha})/\mathrm{mean}_\alpha\rho_{\mathrm{perc},\alpha}$ \\
+\midrule[0.2pt]
 \dn{n_max} & number of voxels higher than all 26 neighbours$/V$ \ [\AA$^{-3}$] \\
+\midrule[0.2pt]
 \dn{n_min} & number of voxels lower than all 26 neighbours$/V$ \ [\AA$^{-3}$] \\
+\midrule[0.2pt]
 \dn{n_NNM} & number of maxima with $s_k>a$ (non-nuclear maxima)$/V$ \ [\AA$^{-3}$] \\
+\midrule[0.2pt]
 \dn{Q_NNM} & $\sum_{k\in\mathcal B}\rho_k\Delta V/Q_\mathrm{tot}$, $\mathcal B$ the steepest-ascent basins of the non-nuclear maxima \\
-\dn{rho_min} & $\rho_{\min}=\min_k\rho_k$ \ [e\,\AA$^{-3}$] \\
+\midrule[0.2pt]
+\dn{rho_min}$^{*}$ & $\rho_{\min}=\min_k\rho_k$ \ [e\,\AA$^{-3}$] \\
+\midrule[0.2pt]
 \dn{rho_min_ratio} & $\rho_{\min}/\langle\rho\rangle$ \\
-\dn{rho_int_mean} & $\mathrm{mean}_{s_k>b}\,\rho_k$ \ [e\,\AA$^{-3}$] \\
-\dn{T_eigenvalues_t1}, \dn{_t2}, \dn{_t3} & eigenvalues $t_1\le t_2\le t_3$ of $T_{ab}=\sum_k\partial_a\rho_k\,\partial_b\rho_k\big/\sum_k|\nabla\rho_k|^2$ \\
+\midrule[0.2pt]
+\dn{rho_int_mean}$^{*}$ & $\mathrm{mean}_{s_k>b}\,\rho_k$ \ [e\,\AA$^{-3}$] \\
+\midrule[0.2pt]
+\dn{T_eigenvalues_t1}$^{*}$, \dn{_t2}, \dn{_t3} & eigenvalues $t_1\le t_2\le t_3$ of $T_{ab}=\sum_k\partial_a\rho_k\,\partial_b\rho_k\big/\sum_k|\nabla\rho_k|^2$ \\
+\midrule[0.2pt]
 \dn{charge_FA} & $\sqrt{3/2}\,\lVert T-\tfrac13I\rVert_F/\lVert T\rVert_F$ \ [0--1] \\
-\dn{shannon_entropy} & $S=-\int\tilde\rho\ln\tilde\rho\,\mathrm dV-\ln V$, $\tilde\rho=\rho_+/\int\rho_+\,\mathrm dV$, $\rho_+=\max(\rho,0)$ \\
+\midrule[0.2pt]
+\dn{shannon_entropy}$^{*}$ & $S=-\int\tilde\rho\ln\tilde\rho\,\mathrm dV-\ln V$, $\tilde\rho=\rho_+/\int\rho_+\,\mathrm dV$, $\rho_+=\max(\rho,0)$ \\
+\midrule[0.2pt]
 \dn{disequilibrium} & $D=V\int\tilde\rho^{\,2}\,\mathrm dV$ \\
+\midrule[0.2pt]
 \dn{LMC_complexity} & $C=D\,e^{S}$ \\
 \bottomrule
 \end{tabular}
@@ -251,7 +281,7 @@ pseudo-densities (Section~\ref{si:chgcar}), contribute nothing.
 \centering\footnotesize
 \caption{\rev{Site-heterogeneity descriptors. $X^{(i)}$ is $m_1^{(i)}$ [\AA] for the names
 that begin with \dn{m1}, $f_\mathrm{bond}^{(i)}$ for \dn{f_bond} and $\zeta^{(i)}$ for
-\dn{zeta}; the units of the descriptors follow ([\AA] or [\AA$^2$] for $m_1$).}}
+\dn{zeta}; the units of the descriptors follow ([\AA] or [\AA$^2$] for $m_1$). The 5 marked with $^{*}$ are among the 25 used in the property models of the main text.}}
 \label{tab:si_def_site}
 \renewcommand{\arraystretch}{1.08}
 \begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.33\textwidth}>{\raggedright\arraybackslash}p{0.63\textwidth}@{}}
@@ -259,24 +289,39 @@ that begin with \dn{m1}, $f_\mathrm{bond}^{(i)}$ for \dn{f_bond} and $\zeta^{(i)
 Variable name & Formula \\
 \midrule
 \dn{m1_site_std} & $\mathrm{std}_i\,m_1^{(i)}$ \ [\AA] \\
+\midrule[0.2pt]
 \dn{m1_site_range} & $\max_i m_1^{(i)}-\min_i m_1^{(i)}$ \ [\AA] \\
-\dn{m1_site_max} & $\max_i m_1^{(i)}$ \ [\AA] \\
+\midrule[0.2pt]
+\dn{m1_site_max}$^{*}$ & $\max_i m_1^{(i)}$ \ [\AA] \\
+\midrule[0.2pt]
 \dn{m1_site_min} & $\min_i m_1^{(i)}$ \ [\AA] \\
+\midrule[0.2pt]
 \dn{m1_within_element_var} & $\sum_e x_e\,\mathrm{Var}_{i\in e}\,m_1^{(i)}$ \ [\AA$^2$] \\
+\midrule[0.2pt]
 \dn{m1_between_element_var} & $\sum_e x_e\,(\bar m_{1,e}-\bar m_1)^2$ \ [\AA$^2$] \\
 \midrule
 \dn{f_bond_site_std} & $\mathrm{std}_i\,f_\mathrm{bond}^{(i)}$ \\
+\midrule[0.2pt]
 \dn{f_bond_site_range} & $\max_i f_\mathrm{bond}^{(i)}-\min_i f_\mathrm{bond}^{(i)}$ \\
+\midrule[0.2pt]
 \dn{f_bond_site_max} & $\max_i f_\mathrm{bond}^{(i)}$ \\
-\dn{f_bond_site_min} & $\min_i f_\mathrm{bond}^{(i)}$ \\
+\midrule[0.2pt]
+\dn{f_bond_site_min}$^{*}$ & $\min_i f_\mathrm{bond}^{(i)}$ \\
+\midrule[0.2pt]
 \dn{f_bond_within_element_var} & $\sum_e x_e\,\mathrm{Var}_{i\in e}\,f_\mathrm{bond}^{(i)}$ \\
+\midrule[0.2pt]
 \dn{f_bond_between_element_var} & $\sum_e x_e\,(\bar f_{\mathrm{bond},e}-\bar f_\mathrm{bond})^2$ \\
 \midrule
 \dn{zeta_site_std} & $\mathrm{std}_i\,\zeta^{(i)}$ \\
-\dn{zeta_site_range} & $\max_i\zeta^{(i)}-\min_i\zeta^{(i)}$ \\
+\midrule[0.2pt]
+\dn{zeta_site_range}$^{*}$ & $\max_i\zeta^{(i)}-\min_i\zeta^{(i)}$ \\
+\midrule[0.2pt]
 \dn{zeta_site_max} & $\max_i\zeta^{(i)}$ \\
-\dn{zeta_site_min} & $\min_i\zeta^{(i)}$ \\
-\dn{zeta_within_element_var} & $\sum_e x_e\,\mathrm{Var}_{i\in e}\,\zeta^{(i)}$ \\
+\midrule[0.2pt]
+\dn{zeta_site_min}$^{*}$ & $\min_i\zeta^{(i)}$ \\
+\midrule[0.2pt]
+\dn{zeta_within_element_var}$^{*}$ & $\sum_e x_e\,\mathrm{Var}_{i\in e}\,\zeta^{(i)}$ \\
+\midrule[0.2pt]
 \dn{zeta_between_element_var} & $\sum_e x_e\,(\bar\zeta_e-\bar\zeta)^2$ \\
 \bottomrule
 \end{tabular}
