@@ -19,6 +19,7 @@
 \AtBeginEnvironment{table}{\def\baselinestretch{1}\selectfont}
 \AtBeginEnvironment{figure}{\def\baselinestretch{1}\selectfont}
 \newcommand{\rev}[1]{#1}
+\newcommand{\red}[1]{{\color{red}#1}}
 % let large floats share a page with text instead of leaving half-empty float pages
 \renewcommand{\topfraction}{0.9}
 \renewcommand{\bottomfraction}{0.8}
@@ -61,24 +62,12 @@
 \section{\rev{Dataset and cost}}
 \label{si:dataset}
 
-\paragraph{Structures.} The dataset of Kumar et~al.\cite{kumar2026}
-contains 6,059 VASP charge densities of 87 elements. Classes are assigned by the anions present,
+\paragraph{Structures.} The dataset, \red{taken from our previous work},\cite{kumar2026}
+contains 6,059 \red{charge densities} of 87 elements. Classes are assigned by the anions present,
 first match: 86 elemental solids, 3,195 intermetallics, 354 borides and
 carbides, 80 hydrides, 653 pnictides, 548 chalcogenides, 607 oxides and 536
 halides. The cells contain 1--152 atoms (median 6) on grids of
 $1.8\times10^5$ to $1.7\times10^6$ points (5th--95th percentile).
-
-\paragraph{DFT calculations.} \rev{The DFT settings are given in Section~2 of
-the main text, and the relaxations are described by Kumar et~al.\cite{kumar2026}} Each run
-folder holds the \texttt{CHGCAR} of the final calculation; 4,901 also hold its
-\texttt{OUTCAR}, which records a spin-polarized single-point calculation with one
-PAW dataset per element, the same for every structure of the element, and an
-energy criterion of $10^{-6}$\,eV. \rev{The name and valence charge of the dataset
-of every calculation are available from the corresponding author on request.} In
-221 of these 4,901 runs (4.5\%, 133 of them intermetallics) the self-consistency
-loop stopped at its limit of 200 iterations before reaching the energy criterion;
-these densities are kept. The 1,158 runs without an \texttt{OUTCAR} are assumed
-to follow the same protocol.
 
 \paragraph{Cost.} \rev{In the batch run of Section~5 of the main text, the
 time per structure has a 95th percentile of 15\,s, and the run took 8.4 CPU-hours
@@ -434,23 +423,19 @@ interface reproduce their stored or computed values to round-off.}
 
 \paragraph{Density model.} The ChargE3Net architecture\cite{koker2024} is used unchanged
 (three interaction layers, $l_{\max}=4$, 4\,\AA{} cutoff; 1.9 million
-parameters). \rev{The network was fine-tuned from the published Materials
-Project checkpoint (Section~3.2 of the main text) with the Adam optimizer and the mean
-absolute error of the density at random grid points as the loss, and the checkpoint
-with the lowest validation error was kept (about 18 hours on one NVIDIA RTX A5000).}
+parameters). \red{The network was trained from scratch on the densities of the
+dataset (Section~3.2 of the main text) with the Adam optimizer and the mean
+absolute error of the density at random grid points as the loss, for 200,000
+steps; the checkpoint with the lowest validation error was kept (about 44 hours
+on one NVIDIA A100 GPU).}
 
 \paragraph{Accuracy.} The error of a predicted density is measured by the normalized
 mean absolute percentage error,
 $\mathrm{NMAPE}=100\%\times\sum_k|\rho_k^\mathrm{pred}-\rho_k^\mathrm{DFT}|/\sum_k|\rho_k^\mathrm{DFT}|$,
-over the grid points $k$. \rev{To compare training choices, it was evaluated on
-1,000 random grid points of each test structure:} the
-released weights used as they are give a median NMAPE of 32\%\rev{,} the same network
-trained from scratch on the dataset gives 0.78\%, and the fine-tuned model 0.59\%,
-better than the one from scratch for 470 of the 605 structures. On the full DFT
-grids of the 605 test structures, the NMAPE of the fine-tuned model has a
-\rev{median of 0.58\% and a mean of 0.72\%}; the worst case, YbPrZn$_2$, has 10.4\%.
-Before rescaling, the predicted densities integrate to the nominal electron count
-within 0.13\% (median; largest deviation 1.5\%).
+over the grid points $k$. \red{On the full DFT grids of the 605 test structures,
+the NMAPE has a median of 0.81\% and a mean of 1.00\%; the worst case,
+YbPrZn$_2$, has 10.5\%. Before rescaling, the predicted densities integrate to
+the nominal electron count within 0.17\% (median; largest deviation 4.5\%).}
 
 \begin{figure}[!htb]
 \centering
@@ -481,8 +466,8 @@ values span two to six decades.}
 \paragraph{Targets.} All targets were downloaded from the Materials Project\cite{jain2013}
 (database version 2026.04.13) for the same material identifiers; the moduli are
 the Voigt--Reuss--Hill averages. Elastic data were kept only where $K$ and
-$G$ lie between 0 and 1000\,GPa and equal the values in the dataset of Kumar
-et~al.\cite{kumar2026} to 0.001\,GPa (6,000
+$G$ lie between 0 and 1000\,GPa and equal the values in the dataset of \red{our
+previous work}\cite{kumar2026} to 0.001\,GPa (6,000
 materials), and $C_{11}$, $C_{12}$ and $C_{44}$ only where the stiffness tensor
 is mechanically stable, with its smallest eigenvalue above 1\,GPa (5,791). The
 direct-gap label is defined only for materials with a gap (1,836). \rev{The
@@ -491,7 +476,7 @@ at least 0.5\,eV, Section~4 of the main text); the 238 left out include 28 with
 $n>6$, up to $n=25.9$ for a gap of 0.11\,eV.}
 
 \rev{\paragraph{Split.} The split is described in Section~4 of the main text;
-the 543 structures of the test set of Kumar et~al.\ that are not among the 605
+the 543 structures of the test set of \red{our previous work} that are not among the 605
 test structures are added to the training set.}
 
 \rev{\paragraph{Random splits.} To show how much a test score depends on the
@@ -508,8 +493,8 @@ $G$, $E$, $C_{44}$, the Debye temperature, both thermal conductivities and the
 cohesive energy, and a higher one than all five for the band gap.}
 
 \paragraph{Comparison of Table~4.} For the comparison of Table~4 of the main text, LightGBM models
-were trained with the same protocol \rev{on the split and target values of Kumar
-et~al.\ (Section~4 of the main text); their Debye temperature is given for 4,903
+were trained with the same protocol \rev{on the split and target values of \red{our previous
+work} (Section~4 of the main text); \red{its} Debye temperature is given for 4,903
 materials and equals the Materials Project value for all of them.} For the same comparison we trained MatTen\cite{wen2024} with its published code on the same split and target
 values, one model with a scalar output per target, with the Adam optimizer
 (learning rate 0.01, weight decay $10^{-5}$), batches of 32 structures, at most
@@ -532,7 +517,7 @@ $\log_{10}$ was applied to the refractive index. \rev{The LightGBM models of the
 reached or nearly reached the cap of 10,000 rounds for four and three of the five seeds, so
 a larger cap could improve them slightly. SHAP values are the exact tree
 contributions\cite{lundberg2020} of LightGBM, averaged over the seeds; the ranking of the
-descriptors for Fig.~3 of the main text and for the top-ten models uses the
+descriptors for Fig.~\red{5} of the main text and for the top-ten models uses the
 training set, all other SHAP values the test set.}
 
 \begin{table}[htbp]
@@ -562,7 +547,7 @@ Dropped & Kept & $\rho_s$ & Reason \\
 \paragraph{Ten descriptors per property.} For each property, the \rev{25} descriptors
 were ranked by their mean absolute SHAP value in the five LightGBM models on the
 \emph{training} set, averaged over the seeds; the ten highest
-(Fig.~3 of the main text) were the only inputs of a second set of ridge, random
+(Fig.~\red{5} of the main text) were the only inputs of a second set of ridge, random
 forest and LightGBM models, trained and tuned exactly as above.
 
 \rev{\subsection{Correlated descriptors}}
@@ -584,19 +569,53 @@ the test materials, 2,000 resamples, seed-averaged predictions).}
 
 
 
+\red{\subsection{SHAP values}}
+\label{si:shap}
+
+\red{Figures~\ref{fig:si_shap_1} to~\ref{fig:si_shap_3} show the SHAP values of the
+13 properties not shown in Fig.~7 of the main text, computed in the same way.}
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=\textwidth,height=0.80\textheight,keepaspectratio]{figures/fig_shap_beeswarm_S1.pdf}
+\caption{\red{SHAP values of the ten most important descriptors of the shear modulus,
+Young's modulus and the elastic constants $C_{11}$, $C_{12}$ and $C_{44}$ (as Fig.~7
+of the main text). Each dot is one training material; color: descriptor value
+(blue low, red high).}}
+\label{fig:si_shap_1}
+\end{figure}
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=\textwidth,height=0.60\textheight,keepaspectratio]{figures/fig_shap_beeswarm_S2.pdf}
+\caption{\red{As Fig.~\ref{fig:si_shap_1}, for the transverse and longitudinal sound
+velocities and the thermal conductivities of Clarke and Cahill.}}
+\label{fig:si_shap_2}
+\end{figure}
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=\textwidth,height=0.60\textheight,keepaspectratio]{figures/fig_shap_beeswarm_S3.pdf}
+\caption{\red{As Fig.~\ref{fig:si_shap_1}, for the cohesive energy, the metal and
+direct-gap classifications (SHAP values in log-odds) and the refractive index
+(SHAP values of $\log_{10} n$).}}
+\label{fig:si_shap_3}
+\end{figure}
+\FloatBarrier
+
 \rev{\subsection{Properties from predicted densities}}
 \label{si:mlprops}
 
-\rev{The scores of both routes on the 605 test structures (Fig.~5 of the main
+\rev{The scores of both routes on the 605 test structures (Fig.~\red{8} of the main
 text) are the mean over the five seeds; the agreement between the routes is
 computed from the predictions averaged over the seeds.}
 
 \rev{For each property we computed the share of the mean absolute SHAP value of
-the model (DFT descriptors, mean over the seeds) that falls on the 5 of the 25
+the model (DFT descriptors, mean over the seeds) that falls on the \red{7} of the 25
 descriptors with $\rho_s<0.95$ (Section~\ref{si:ml}). Over the 15 regression properties,
 the loss of $R^2$ from the DFT to the predicted descriptors tends to increase
-with this share (Spearman rank correlation 0.63). The same 5 descriptors account
-for 33 to 62\% of the difference between the two predictions, measured as the
+with this share (Spearman rank correlation \red{0.48}). The same \red{7} descriptors account
+for \red{46 to 68}\% of the difference between the two predictions, measured as the
 mean absolute change of each descriptor's SHAP value between the two routes.}
 
 

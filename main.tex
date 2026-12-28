@@ -17,6 +17,7 @@
 \AtBeginEnvironment{table}{\def\baselinestretch{1}}
 \AtBeginEnvironment{figure}{\def\baselinestretch{1}}
 \newcommand{\rev}[1]{{\color{blue}#1}}
+\newcommand{\red}[1]{{\color{red}#1}}
 % let large floats share a page with text instead of leaving half-empty float pages
 \renewcommand{\topfraction}{0.9}
 \renewcommand{\bottomfraction}{0.8}
@@ -105,8 +106,8 @@ the values are the same for a cell, its supercell, a rotated copy and a copy
 shifted by whole grid steps (Sections~\ref{sec:design} and~\ref{sec:descriptors}). (iii) It does not need a
 DFT calculation. Several models predict the density from the atomic
 structure~\cite{chandrasekaran2019,grisafi2019,jorgensen2022,koker2024}; pydemi
-includes one of them, ChargE3Net~\cite{koker2024}, fine-tuned on the densities
-of our dataset, so the descriptors can be computed from the crystal structure
+includes one of them, ChargE3Net~\cite{koker2024}, \red{trained on the densities
+of our dataset}, so the descriptors can be computed from the crystal structure
 alone, and we measure how closely they agree with those of the DFT density
 (Section~\ref{sec:ml}).
 (iv) It predicts material properties. We train models on the descriptors alone
@@ -192,12 +193,8 @@ the smallest $r/R_i$, where $r$ is the distance of the point from nucleus $i$, s
 that the bond charges of the atoms add up to that of the cell.
 
 In this work, the descriptors are computed for the charge densities of 6,059
-inorganic crystals of 87 elements from our earlier study~\cite{kumar2026}. The
-structures were taken from the Materials Project~\cite{jain2013}. The densities
-were computed with VASP~\cite{kresse1996,kresse1996cms}, the PBE
-functional~\cite{perdew1996} and PAW potentials~\cite{blochl1994,kresse1999},
-with a plane-wave cutoff of 500\,eV, a $k$-point spacing of 0.1\,\AA$^{-1}$ and
-a final calculation with the tetrahedron method~\cite{blochl1994tetra}. The set
+inorganic crystals of 87 elements, \red{taken from our previous
+work}~\cite{kumar2026}. The set
 contains elemental solids, intermetallic compounds and compounds of metals with
 non-metals (borides, carbides, hydrides, pnictides, chalcogenides, oxides and
 halides), so metallic, covalent and ionic bonding are all represented.
@@ -223,7 +220,19 @@ training set) and are left out. Of the 34
 that remain, we keep the 25 that are among the ten most important descriptors
 of at least one property in models trained on the 34 (SHAP values on the
 training set; Section~\ref{sec:properties}). Tables~\ref{tab:families}
-and~\ref{tab:families2} list these 25, which are used in the rest of this work.
+and~\ref{tab:families2} list these 25, which are used in the rest of this work
+\red{(Fig.~\ref{fig:selection})}.
+
+\begin{figure}[!tbp]
+\centering
+\includegraphics[width=0.48\linewidth]{figures/fig_selection.pdf}
+\caption{\red{Selection of the descriptors used in the property models. Of the
+54 descriptors computed by pydemi, 20 that correlate strongly with another one
+($|\rho_s|\geq0.80$ on the training set) are removed. Of the remaining 34, the 25
+that are among the ten most important (by SHAP value) for at least one property
+are used in all property models. The colours give the domains of the descriptors.}}
+\label{fig:selection}
+\end{figure}
 
 \begin{table}[!tp]
 \centering
@@ -332,20 +341,45 @@ percolation levels changed. They depend on the choice of cell vectors, because e
 along one of them: exchanging two vectors exchanges their values, while the
 percolation anisotropy stays the same.
 
+\red{To check that the descriptors also reflect the bonding, we compared a metal, an ionic
+solid and a covalent solid (Fig.~\ref{fig:bonding}). In Na the valence electrons are shared by
+the whole crystal. The density between the atoms is therefore low and almost uniform, and it
+stays connected across the cell up to 99\% of its maximum. In NaCl the valence electron of Na
+moves to Cl, and the charge is held on the Cl ions. Little charge is left between the ions: the
+density connects across the cell only at 2\% of its maximum, and it accumulates
+($\nabla^2\rho<0$) almost nowhere outside the cores. In Si neighbouring atoms share electron
+pairs, so the charge accumulates along the bonds, and the density at the bond midpoints is the
+highest of the three. More charge between the atoms holds them together more strongly: the bulk
+modulus rises in the same order as the bond-midpoint density, from Na to NaCl to Si.}
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=0.8\textwidth]{figures/fig_bonding_maps.pdf}
+\caption{\red{Bonding in Na, NaCl and Si. Each panel is a plane through the atoms (white
+circles): (1$\bar{1}$0) for Na and Si, and (001) for NaCl. First row: valence density, from
+low (dark) to high (bright); the brightest colour is the maximum of each crystal (0.030, 1.75
+and 0.57\,e\,\AA$^{-3}$). Crosses mark the bond midpoints, and $\rho_\mathrm{mid}$ is the mean
+density there. Second row: the core, bond and interstitial regions; $f_\mathrm{bond}$ and
+$f_\mathrm{int}$ are the fractions of the valence charge in the bond and interstitial regions.
+Third row: the points outside the cores where the charge accumulates ($\nabla^2\rho<0$, blue);
+the number is the valence Laplacian concentration, the share of the absolute Laplacian outside
+the cores that is negative. Fourth row: the points where the density is at least the
+percolation level $\rho_\mathrm{perc}$ (blue), the highest density at which the charge is still
+connected across the crystal; the number is this level as a percentage of the maximum density.}}
+\label{fig:bonding}
+\end{figure}
+
 % ==========================================================================
 \subsection{Descriptors from a predicted density}
 \label{sec:ml}
 
 A DFT density is not always available. Pydemi therefore includes
 ChargE3Net~\cite{koker2024}, a neural network that predicts the electron
-density of a crystal from its atomic structure alone. Its authors released
-weights trained on the densities of the Materials Project~\cite{shen2022}, but
-for some elements the Materials Project used other PAW potentials than our
-dataset, with a different number of valence electrons, and a predicted density
-can stand in for a DFT density only if both refer to the same potentials. We
-therefore fine-tuned the released network on the densities of our dataset
-(5,152 structures for training, 302 for validation and 605 for testing), which
-gave a lower error than training it from scratch. The fine-tuned model covers
+density of a crystal from its atomic structure alone. \red{We trained it from
+scratch on the densities of our dataset (5,152 structures for training, 302 for
+validation and 605 for testing), so that a predicted density refers to the same
+PAW potentials, with the same number of valence electrons, as the DFT densities
+it stands in for. The trained model covers}
 87 elements, every element from hydrogen to plutonium except Kr, Xe, Po, At, Rn,
 Fr and Ra. Pydemi predicts the density on the grid that VASP would choose for
 the cell with a 500\,eV cutoff and scales it to hold exactly the valence
@@ -362,26 +396,25 @@ details are given in Section~S4 of the Supporting Information.
 
 The predicted densities are close to the DFT ones: over the 605 test
 structures, the median difference, summed point by point over the grid, is
-0.6\% of the total charge, and it is somewhat larger for crystals with
-lanthanides or actinides. The question is whether such small differences change
+\red{0.8\%} of the total charge. The question is whether such small differences change
 the descriptors. A property model learns how a property changes from one
 material to another, so what matters is whether a descriptor sorts the
 materials in the same order from both densities. We measure this with the
 Spearman rank correlation $\rho_s$, which is 1 when the two orders are identical
 and becomes smaller as more materials change places.
 
-For 20 of the 25 descriptors, $\rho_s$
-is at least 0.95, and for 17 of them at least 0.99. These 20 are all 5 heterogeneity descriptors, 10 of the 13
-bonding descriptors and 5 of the 7 structural descriptors (Fig.~\ref{fig:ml}). The other 5 fall into two groups, each with a
-clear reason. The bounded bond ellipticity, the valence Laplacian concentration and the volume
-fraction of negative Laplacian use second derivatives of the density in
+For \red{18} of the 25 descriptors, $\rho_s$
+is at least 0.95, and for \red{15} of them at least 0.99. These \red{18} are all 5 heterogeneity descriptors, \red{8} of the 13
+bonding descriptors and 5 of the 7 structural descriptors (Fig.~\ref{fig:ml}). The other \red{7} fall into two groups, each with a
+clear reason. The bounded bond ellipticity, the valence Laplacian concentration\red{, the volume
+and charge fractions of negative Laplacian and the signed NCI density} use second derivatives of the density in
 low-density regions, and derivatives magnify the small errors of the
 prediction. The other two are anisotropy measures, namely the smallest eigenvalue
 of the tensor of gradient directions and the percolation
 anisotropy. They are predicted accurately, but many materials share almost the
 same value (every cubic crystal, for instance, is isotropic), so tiny
-differences reorder them. When the density is predicted, the 20 can be used as they are; for the other
-5, the value from a DFT density should be preferred where one exists, in
+differences reorder them. When the density is predicted, the \red{18} can be used as they are; for the other
+\red{7}, the value from a DFT density should be preferred where one exists, in
 particular to rank or compare individual materials.
 
 % ==========================================================================
@@ -471,8 +504,8 @@ ROC-AUC of 0.99 (70\% of the materials are metals). The direct
 gap, defined only for materials with a gap, is classified with a ROC-AUC of
 0.73 (29\% of these materials have a direct gap).
 
-To place these scores, we compared the descriptors with the models of Kumar
-et~al.~\cite{kumar2026}, trained on the same structures with the split that
+To place these scores, we compared the descriptors with \red{the models of our
+previous work}~\cite{kumar2026}, trained on the same structures with the split that
 comes with the dataset (4,847 structures for training, 606 for validation and
 606 for testing; Table~\ref{tab:compare}). These models use a compressed
 representation of the full density grid, compositional (Magpie) features, both
@@ -480,10 +513,10 @@ together, and the graph neural network MEGNet~\cite{chen2019}. We also trained
 MatTen, an equivariant graph neural network for elastic
 properties~\cite{wen2024}, on the same data (Section~S5.1 of the Supporting
 Information). For this comparison, our models were trained on the target values
-and with the split of Kumar et~al. For the
+and with the split \red{of our previous work}. For the
 three moduli and the Debye temperature these are the Materials Project values of
 Table~\ref{tab:properties}, with the Debye temperature given for fewer
-materials. The energy of Kumar et~al. is computed relative to the free
+materials. \red{The energy in that work} is computed relative to the free
 atoms from the DFT energies of the dataset, so it differs from the cohesive
 energy of Table~\ref{tab:properties}, and our models were trained on it
 separately. For the three moduli, the descriptors alone give the highest $R^2$
@@ -497,7 +530,7 @@ the composition describes directly.
 
 \begin{table}[!tp]
 \centering
-\caption{Test $R^2$ of models trained on the same structures with the same split. The rows above the line are from Kumar et~al.~\cite{kumar2026}, and those below it were trained by us; latent density: compressed representation of the full density grid. $E_{atoms}$: energy relative to the free atoms; $\Theta_D$: Debye temperature.}
+\caption{Test $R^2$ of models trained on the same structures with the same split. The rows above the line are from \red{our previous work}~\cite{kumar2026}, and those below it were trained \red{in this work}; latent density: compressed representation of the full density grid. $E_{atoms}$: energy relative to the free atoms; $\Theta_D$: Debye temperature.}
 \label{tab:compare}
 \footnotesize
 \begin{tabular}{@{}lccccc@{}}
@@ -523,7 +556,34 @@ The elastic moduli and constants rely mainly on the mean
 interstitial, bond-midpoint and percolation densities and the Shannon entropy, the thermal properties on the
 moments of the charge distance and the valence Laplacian concentration, and the
 cohesive energy on the interstitial charge fraction and the bond-midpoint density; only the direct-gap classification has no dominant
-descriptor. The information is concentrated
+descriptor.
+
+\red{Figure~\ref{fig:shap} shows, for four properties, in which direction the ten
+most important descriptors move the prediction; the other 13 properties are shown
+in Figs.~S3 to S5 of the Supporting Information. The bulk modulus is predicted
+higher for crystals with higher percolation, interstitial and bond-midpoint
+densities and a higher Shannon entropy, and lower for those with a larger
+interstitial charge fraction. The Debye temperature is predicted lower when the
+charge lies farther from the nuclei (a larger mean squared charge distance and
+charge-distance variance), and higher with a larger valence Laplacian
+concentration and bond-region charge fraction. A small NCI volume fraction and a
+small bond ellipticity lower the predicted formation energy, and a small NCI
+volume fraction also gives the largest predicted band gaps.}
+
+\begin{figure}[!tp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_shap_beeswarm_main.pdf}
+\caption{\red{SHAP values of the ten most important descriptors for the bulk modulus
+$K$, the Debye temperature $\Theta_D$, the formation energy $E_f$ and the band
+gap $E_g$ (LightGBM on the 25 descriptors, training set, mean over five seeds).
+Each dot is one training material: its position is the contribution of the
+descriptor to the prediction and its color the descriptor value (blue low, red
+high, 5th to 95th percentile). Rows are ordered by the mean absolute SHAP value;
+label colors give the domain as in Fig.~\ref{fig:top10}.}}
+\label{fig:shap}
+\end{figure}
+
+The information is concentrated
 in a few descriptors. Models trained on only the ten most important descriptors
 of each property, chosen on the training set (Fig.~\ref{fig:top10}), are almost as accurate as those trained on
 all 25. Their test score is lower by only 0.003 to 0.050
@@ -534,7 +594,7 @@ a few of them appear for most properties, led by the NCI volume fraction (15
 of the 17 lists), the Shannon entropy (13), and the mean interstitial density, the
 mean bond-midpoint density, the interstitial charge fraction and the mean squared
 charge distance (11 each) (Fig.~\ref{fig:top10}). For 14 of the 17
-properties, at least eight of these ten descriptors are among the 20 that a
+properties, at least \red{seven} of these ten descriptors are among the \red{18} that a
 predicted density reproduces well (Section~\ref{sec:ml}), so the property
 models should work almost as well with a predicted density.
 
@@ -564,26 +624,27 @@ of each actual class; ROC-AUC: mean over five seeds.}
 \end{figure}
 
 The two routes give nearly the same predictions. For every regression property
-the $R^2$ between them is at least 0.95, except for the formation energy
-(0.90) and the refractive index (0.92), and they place 97.2\% of the
+the $R^2$ between them is at least \red{0.96}, except for \red{the cohesive energy (0.95), the band gap
+(0.93),} the formation energy
+(\red{0.86}) and the refractive index (\red{0.85}), and they place \red{95.5\%} of the
 structures in the same metal or non-metal class. Accuracy is almost unchanged
 for most properties. The bulk modulus has a test $R^2$ of 0.96 from the DFT
 density and 0.95 from the predicted one, and the other regression
-properties lose 0.03 or less, except the formation energy (0.08), the
-refractive index (0.06) and the band gap (0.04). The formation energy and the
-refractive index are the two regression models that rely most on the 5 descriptors that a
-predicted density reproduces less well (Section~\ref{sec:ml}): the 5 carry 28\% of the importance
-in the formation-energy model and 29\% in the refractive-index model, against
-13\% in the bulk-modulus model. The bounded bond ellipticity alone causes 40\%
+properties lose 0.03 or less, except the formation energy (\red{0.11}), the
+refractive index (\red{0.13}), the band gap (\red{0.07}) \red{and the cohesive energy (0.06)}. The formation energy and the
+refractive index are the two regression models that rely most on the \red{7} descriptors that a
+predicted density reproduces less well (Section~\ref{sec:ml}): the \red{7} carry \red{31\%} of the importance
+in the formation-energy model and \red{35\%} in the refractive-index model, against
+\red{20\%} in the bulk-modulus model. The bounded bond ellipticity alone causes 40\%
 of the difference between the two routes for the formation energy, and together with the
 negative-Laplacian volume fraction more than half for the refractive index. Whether a gap
 is direct is predicted less accurately by both routes, with an ROC-AUC of 0.72 from
-the DFT and 0.72 from the predicted density; most direct-gap materials are
-classified as indirect (37 and 41 of 54), and the accuracy of 76.5\% and 76.0\% is
+the DFT and \red{0.71} from the predicted density; most direct-gap materials are
+classified as indirect (37 and \red{42} of 54), and the accuracy of 76.5\% and \red{74.9\%} is
 little above the 70\% of always answering indirect. Further details are given in
-Section~S5.4 of the Supporting Information.
+Section~\red{S5.5} of the Supporting Information.
 
-The test structures were relaxed with DFT. Given such a structure, pydemi
+\red{The test structures are the relaxed structures of the dataset.} Given such a structure, pydemi
 obtains the descriptors and the properties without a DFT calculation of the density.
 Unlike graph networks, which predict a property directly from the
 structure, this route passes through the same 25 descriptors as for a DFT
@@ -685,9 +746,9 @@ Every descriptor stays the same when the cell is enlarged, rotated or moved by
 whole grid steps, validation tests compare the descriptors with exact values for
 model densities, and the package computed every descriptor for every crystal of
 our dataset without a failure. The included ChargE3Net model gives the
-descriptors from a crystal structure alone. For 20 of the 25, the predicted
+descriptors from a crystal structure alone. For \red{18} of the 25, the predicted
 density sorts the materials in the same order as the DFT density
-($\rho_s \geq 0.95$); the other 5 are three descriptors built from second
+($\rho_s \geq 0.95$); the other \red{7} are \red{five} descriptors built from second
 derivatives of the density and two anisotropy measures whose values cluster.
 
 Used alone, the descriptors predict 17 elastic, thermal, energetic, electronic
@@ -710,18 +771,11 @@ under the MIT license. The package is distributed on PyPI
 \url{https://cmslabiitk.github.io/pydemi/}. The version described here, 0.5.0, is archived at Zenodo
 (\href{https://doi.org/10.5281/zenodo.25338814}{10.5281/zenodo.25338814}, all
 versions \href{https://doi.org/10.5281/zenodo.22995680}{10.5281/zenodo.22995680}).
-The fine-tuned ChargE3Net checkpoint and the property models are included in the
+The \red{trained} ChargE3Net checkpoint and the property models are included in the
 package. The ChargE3Net code in pydemi is taken from
-\url{https://github.com/AIforGreatGood/charge3net} (MIT license). The DFT dataset
-of charge densities was generated by members of the CMS Lab, Department of
-Materials Science \& Engineering, IIT Kanpur, including the authors, and was
-introduced by Kumar et~al.~\cite{kumar2026}. The data released with that work are
-available at \url{https://github.com/CMSLabIITK/LatentMatFusion}. The descriptors
-of all 6,059 structures and of the 605 predicted test densities, the property
-targets, the test-set predictions of the LightGBM and MatTen models, and the name
-and valence charge of the PAW dataset of every calculation are, together
-with the DFT calculations themselves (about 180\,GB), available from the
-corresponding author upon reasonable request.
+\url{https://github.com/AIforGreatGood/charge3net} (MIT license). \red{The descriptors of all 6,059 structures and of the 605 predicted test
+densities, the property targets and the test-set predictions of the LightGBM
+model are available from the corresponding author upon reasonable request.}
 
 \begin{suppinfo}
 The Supporting Information is available free of charge.
