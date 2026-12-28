@@ -314,9 +314,10 @@ $\lambda_1/\lambda_2-1$~\cite{bader1983} cannot become infinite, and average it
 over the bond region. The non-covalent interaction (NCI) descriptors pick out the
 low-density, low-gradient regions of weak interactions~\cite{johnson2010}.
 
-The percolation level along a cell vector is the highest density at which the
-region of higher density still forms an unbroken path through the crystal in
-that direction; it is high for metals and close to zero for ionic solids. The
+\red{The percolation level along a cell vector is the lowest density on the best path
+through the crystal in that direction, that is, the path that keeps the density as high as
+possible. It is high when there is much charge between neighbouring atoms, as in Si, and low
+when there is little, as in Na and NaCl.} The
 percolation anisotropy compares the levels along the three vectors. The other
 structural descriptors measure the lowest value of the density, its mean value
 in the interstitial region, its directionality (the smallest eigenvalue of the
@@ -336,10 +337,13 @@ every descriptor for a cell from our dataset, its
 $2\times2\times2$ supercell, the cell with its origin moved by a whole number of
 grid steps and the cell rotated in space, and every descriptor gave the same value in all
 four cases (Section~S3 of the Supporting Information).
-With the cell vectors relabelled, only the
-percolation levels changed. They depend on the choice of cell vectors, because each is defined
-along one of them: exchanging two vectors exchanges their values, while the
-percolation anisotropy stays the same.
+\red{Rotating a crystal rotates its cell vectors with it, so the percolation levels do not
+change; choosing different cell vectors for the same crystal can change them. With the cell
+vectors relabelled, only the percolation levels changed: exchanging two vectors exchanges their
+levels, while the percolation anisotropy stays the same. The levels therefore refer to the cell
+vectors as given, here those of the dataset. The level along $\mathbf{a}$ is not used because it
+is strongly correlated with the one along $\mathbf{b}$ (Section~S5.3 of the Supporting
+Information).}
 
 \red{To check that the descriptors also reflect the bonding, we compared a metal, an ionic
 solid and a covalent solid (Fig.~\ref{fig:bonding}). In Na the valence electrons are shared by
@@ -740,8 +744,8 @@ time the code changes; Section~S3 of the Supporting Information lists them.
 \label{sec:conclusions}
 Pydemi turns the one file that every VASP calculation writes, the
 \texttt{CHGCAR}, into descriptors of the charge density, each with a clear
-physical meaning; the 25 used here are not strongly correlated with one
-another, and each is among the ten most important for at least one property.
+physical meaning; \red{the 25 used here are not strongly correlated with one
+another.}
 Every descriptor stays the same when the cell is enlarged, rotated or moved by
 whole grid steps, validation tests compare the descriptors with exact values for
 model densities, and the package computed every descriptor for every crystal of
