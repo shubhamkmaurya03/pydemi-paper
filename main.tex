@@ -225,12 +225,11 @@ and~\ref{tab:families2} list these 25, which are used in the rest of this work
 
 \begin{figure}[!tbp]
 \centering
-\includegraphics[width=0.48\linewidth]{figures/fig_selection.pdf}
-\caption{\red{Selection of the descriptors used in the property models. Of the
-54 descriptors computed by pydemi, 20 that correlate strongly with another one
-($|\rho_s|\geq0.80$ on the training set) are removed. Of the remaining 34, the 25
-that are among the ten most important (by SHAP value) for at least one property
-are used in all property models. The colours give the domains of the descriptors.}}
+\includegraphics[width=0.88\linewidth]{figures/fig_selection.pdf}
+\caption{\red{Selection of the descriptors used in the property models, from the 54 that
+pydemi computes to the 25 used in this work. $\rho_s$ is the Spearman correlation on the
+training set, and SHAP values measure the importance of a descriptor in a property model.
+The colours give the domains of the descriptors.}}
 \label{fig:selection}
 \end{figure}
 
